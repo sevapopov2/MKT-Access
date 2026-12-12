@@ -11,9 +11,16 @@ static class Program {
     static int Main(string[] args) {
         Application.EnableVisualStyles();
         if(args.Length==1 && args[0]=="--repeat-reader") return Prism.Probe(false,true);
-        if (args.Length != 0 && args[0]=="--probe") return Prism.Probe(args.Length>1);
-        if(args.Length==1 && args[0]=="--input-test") Application.Run(new InputTest());
-        else Application.Run(new Launcher());
+        bool probe=args.Length!=0 && args[0]=="--probe";
+        if(probe && args.Length>1) return Prism.Probe(true);
+        using(var instance=new SingleInstance(probe?"SpeechTest":"Launcher")) {
+            if(!instance.IsFirst) return 0;
+            if(probe) return Prism.Probe(false);
+            var launcher=new Launcher();
+            if(args.Length==1 && args[0]=="--input-test")
+                launcher.Shown+=delegate { launcher.BeginInvoke(new Action(launcher.OpenTest)); };
+            Application.Run(launcher);
+        }
         return 0;
     }
 }
@@ -73,8 +80,11 @@ class Launcher : AccessWindow {
         Add(Loc.T("view"), delegate {
             using(var viewer=new BindingViewer()) viewer.ShowDialog(this);
         }, Loc.T("devices"));
-        Add(Loc.T("testInput"), delegate { using(var test=new InputTest()) test.ShowDialog(this); });
+        Add(Loc.T("testInput"), delegate { OpenTest(); });
         Add(Loc.T("exit"), delegate { Close(); });
+    }
+    internal void OpenTest() {
+        using(var test=new InputTest()) test.ShowDialog(this);
     }
     [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rect r);
