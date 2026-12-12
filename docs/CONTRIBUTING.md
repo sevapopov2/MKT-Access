@@ -11,16 +11,16 @@ Use Windows x64 with PowerShell and the .NET Framework 4.x compiler. From the re
 .\bin\MKTAccess.exe
 ```
 
-The first build downloads Prism from GitHub and checks its SHA-256. The tests generate temporary data. You can build, run tests and inspect the launcher without Snowboy or a gamepad. Starting the game requires the [desktop shortcut](README.md#build-and-try-the-launcher).
+The first build downloads Prism from GitHub and checks its SHA-256. The tests generate temporary data. You can build, run tests and inspect the launcher without Snowboy or a gamepad. Starting the game requires the [desktop shortcut](../README.md#build-and-try-the-launcher).
 
 Close the app before rebuilding or run `.\build.ps1 -OutputDir bin/check -Test`. Keep the resources and locales folders beside the executable. Close running copies before checking a different build because the launcher reuses the active window.
 
 ## Find the right file
 
-- [Device support](docs/controllers.md) covers WinMM button numbers and the shared JSON catalog. Player bindings stay in Snowboy's local `controls.cfg`.
-- [Translations](docs/localization.md) use Poedit and UTF-8 PO files.
-- [src](src) contains the launcher and single-instance logic. Controllers handles device input, Configuration reads bindings, Localization reads catalogs and Speech calls Prism.
-- [Tests](tests/BindingTests.cs) cover profiles, announcements, translations and bindings.
+- [Device support](controllers.md) covers WinMM button numbers and the shared JSON catalog. Player bindings stay in Snowboy's local `controls.cfg`.
+- [Translations](localization.md) use Poedit and UTF-8 PO files.
+- [src](../src) contains the launcher and single-instance logic. Controllers handles device input, Configuration reads bindings, Localization reads catalogs and Speech calls Prism.
+- [Tests](../tests/BindingTests.cs) cover profiles, announcements, translations and bindings.
 
 ## Report an issue or submit a change
 

@@ -1,6 +1,6 @@
 # Профили контроллеров
 
-[English](controllers.md) · [Как участвовать](../CONTRIBUTING.ru.md)
+[English](controllers.md) · [Как участвовать](CONTRIBUTING.ru.md)
 
 [controller-profiles.json](../resources/controllers/controller-profiles.json) связывает номера физических кнопок WinMM с подписями для всех владельцев модели. В файле `controls.cfg` в папке игры Snowboy хранит личные назначения игроков. MKT Access читает этот файл в окне просмотра назначений. Добавление профиля не меняет раскладку.
 

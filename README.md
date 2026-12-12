@@ -17,6 +17,8 @@ The first Windows x64 prototype is available as source code. Offline launch and 
 
 The launcher targets button positions relative to the Snowboy window. A layout change may cause it to select the wrong command.
 
+[Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
+
 ## Planned features
 
 - Configure both players’ controls.
@@ -28,4 +30,4 @@ The game and the Snowboy mod must be obtained separately.
 
 ## Contributing
 
-See [Contributing](CONTRIBUTING.md) for the project layout, tests and pull requests. To add a device, edit the [shared controller profiles](resources/controllers/controller-profiles.json). Personal bindings stay in Snowboy's local controls.cfg. See the [controller guide](docs/controllers.md) and [Poedit guide](docs/localization.md).
+See [Contributing](docs/CONTRIBUTING.md) for the project layout, tests and pull requests. To add a device, edit the [shared controller profiles](resources/controllers/controller-profiles.json). Personal bindings stay in Snowboy's local controls.cfg. See the [controller guide](docs/controllers.md) and [Poedit guide](docs/localization.md).

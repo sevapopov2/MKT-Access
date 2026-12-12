@@ -1,6 +1,6 @@
 # Controller profiles
 
-[По-русски](controllers.ru.md) · [Contributing](../CONTRIBUTING.md)
+[По-русски](controllers.ru.md) · [Contributing](CONTRIBUTING.md)
 
 [controller-profiles.json](../resources/controllers/controller-profiles.json) maps physical WinMM buttons to display labels for everyone using the same device model. Snowboy stores the actions each player assigns in `controls.cfg` in the game directory. MKT Access reads that private file for the binding viewer. Adding a profile leaves those assignments untouched.
 
