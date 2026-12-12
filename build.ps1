@@ -1,3 +1,4 @@
+param([string]$OutputDir="bin")
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force bin | Out-Null
@@ -8,6 +9,9 @@ if (!(Test-Path $dll)) {
     Expand-Archive bin/prism-windows-x64.zip bin/sdk -Force
 }
 if ((Get-FileHash $dll).Hash -ne "ADBE41D4C01435B3093C57B72C3E337394348D7C40EC4D22B98D9E29CC149697"){throw "Invalid DLL"}
-Copy-Item $dll bin/prism.dll
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /out:bin\MKTAccess.exe src\Launcher.cs src\Prism.cs
+New-Item -ItemType Directory -Force "$OutputDir/locales" | Out-Null
+Copy-Item locales/*.po "$OutputDir/locales/"
+Copy-Item controllers.txt $OutputDir
+Copy-Item $dll "$OutputDir/prism.dll"
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 "/out:$OutputDir\MKTAccess.exe" /resource:locales\MKTAccess.pot,MKTAccess.pot src\*.cs
 if ($LASTEXITCODE){throw "Compilation failed"}

@@ -19,12 +19,12 @@ static class Prism {
     [DllImport(Lib)] static extern int prism_backend_speak(IntPtr b,byte[] text,byte interrupt);
     [DllImport(Lib)] static extern int prism_backend_stop(IntPtr b);
 
-    public static int Probe(bool test) {
+    public static int Probe(bool test,bool reader=false) {
         IntPtr ctx=IntPtr.Zero, backend=IntPtr.Zero;
         try {
-            if(!File.Exists(Path.Combine(Application.StartupPath,Lib))) throw new Exception("Нет prism.dll рядом с программой.");
+            if(!File.Exists(Path.Combine(Application.StartupPath,Lib))) throw new Exception(Loc.T("noDll"));
             ctx=prism_init(IntPtr.Zero);
-            if(ctx==IntPtr.Zero) throw new Exception("Prism не запущен.");
+            if(ctx==IntPtr.Zero) throw new Exception(Loc.T("initError"));
             var names=new List<string>();
             var ids=new Dictionary<string,ulong>();
             for(int i=0;i<prism_registry_count(ctx).ToInt64();i++) {
@@ -32,7 +32,7 @@ static class Prism {
                 string name=Marshal.PtrToStringAnsi(prism_registry_name(ctx,id));
                 if(!String.IsNullOrEmpty(name)){names.Add(name);ids[name]=id;}
             }
-            string report="В сборке Prism: "+String.Join(", ",names);
+            string report=Loc.T("engines",String.Join(", ",names));
             if(test) Console.WriteLine(report);
             string selected=null;
             foreach(string name in new[]{"NVDA","JAWS","SAPI"}) {
@@ -46,27 +46,37 @@ static class Prism {
                 }
                 prism_backend_free(b);
             }
-            if(selected==null) throw new Exception("Не удалось подключить NVDA, JAWS или SAPI. "+report);
+            if(selected==null) throw new Exception(Loc.T("noEngine",report));
+            if(reader) {
+                using(var input=new StreamReader(Console.OpenStandardInput(),Encoding.UTF8)) {
+                    string line;
+                    while((line=input.ReadLine())!=null) {
+                        if(prism_backend_speak(backend,Encoding.UTF8.GetBytes(line+"\0"),1)!=0) return 1;
+                    }
+                }
+                return 0;
+            }
             if(test) {Console.WriteLine("Selected: "+selected);return 0;}
-            var form=new AccessWindow("Проверка Prism — "+selected);
+            var form=new AccessWindow(Loc.T("speechTitle",selected));
             var box=new TextBox { ReadOnly=true,Multiline=true,Dock=DockStyle.Top,
                 Height=form.Font.Height*6,ScrollBars=ScrollBars.Vertical,
-                AccessibleName="Движки сборки, включая неустановленные",Text=report };
+                AccessibleName=Loc.T("engineList"),Text=report };
             int index=0;
-            foreach(string label in new[]{"Произнести тестовую фразу","Прервать и произнести короткое сообщение","Остановить речь","Закрыть"}) {
+            foreach(string label in new[]{Loc.T("speak"),Loc.T("interrupt"),Loc.T("stop"),Loc.T("close")}) {
                 int command=index++;
                 form.Add(label,delegate {
                     if(command==3){form.Close();return;}
-                    string phrase=command==0?"Проверка речевого вывода. Программа Эм Ка Тэ Access использует "+selected+". Нажмите кнопку прерывания, чтобы заменить это сообщение.":"Прерывание работает.";
+                    string phrase=command==0?Loc.T("phrase",selected):Loc.T("interrupted");
                     int rc=command==2?prism_backend_stop(backend):prism_backend_speak(backend,Encoding.UTF8.GetBytes(phrase+"\0"),(byte)command);
-                    if(rc!=0) MessageBox.Show("Ошибка Prism "+rc+". Закройте проверку и откройте заново.");
+                    if(rc!=0) MessageBox.Show(Loc.T("speechFailure",rc));
                 });
             }
             form.Panel.Controls.Add(box);
             Application.Run(form);
             return 0;
         } catch(Exception e) {
-            if(test) Console.WriteLine(e.Message);else MessageBox.Show(e.Message,"Ошибка Prism");
+            if(reader) return 1;
+            if(test) Console.WriteLine(e.Message);else MessageBox.Show(e.Message,Loc.T("speechError"));
             return 1;
         } finally {
             if(backend!=IntPtr.Zero) prism_backend_free(backend);

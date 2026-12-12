@@ -12,7 +12,7 @@ The first Windows x64 prototype is available as source code. Offline launch and 
 
 1. Make sure your Windows desktop has a shortcut named `Mortal Kombat Trilogy (Snowboy).lnk`.
 2. Run `./build.ps1` from PowerShell in the repository root. The script uses the .NET Framework 4.x compiler and downloads [Prism 0.18.4](https://github.com/ethindp/prism/releases/tag/v0.18.4) on first build. It checks the archive and DLL hashes.
-3. Open `bin/MKTAccess.exe`. The prototype uses Russian labels. Press Enter on the first button («Оффлайн») to start offline play. Use Tab and Shift+Tab to move between controls.
+3. Open `bin/MKTAccess.exe`. The launcher follows the Windows display language and falls back to English. Press Enter on the first button (Offline) to start offline play. Use Tab and Shift+Tab to move between controls.
 4. To test speech without launching the game, choose the fourth button («Проверить речевой вывод Prism»). The test runs in a separate process.
 
 The launcher targets button positions relative to the Snowboy window. A layout change may cause it to select the wrong command.
@@ -25,3 +25,7 @@ The launcher targets button positions relative to the Snowboy window. A layout c
 - Navigate online play with a screen reader.
 
 The game and the Snowboy mod must be obtained separately.
+
+## Translation
+
+Create a UTF-8 translation in Poedit from [MKTAccess.pot](locales/MKTAccess.pot). Keep contexts and numbered placeholders intact. Save the file as e.g. locales/es.po or locales/pt_BR.po next to the executable and restart. The app reads PO files directly. It tries the regional translation, the base language, then built-in English for each message. The current reader supports singular messages with context. Submit translations in the repository's locales directory.

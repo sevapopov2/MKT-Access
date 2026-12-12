@@ -10,8 +10,10 @@ static class Program {
     [STAThread]
     static int Main(string[] args) {
         Application.EnableVisualStyles();
+        if(args.Length==1 && args[0]=="--repeat-reader") return Prism.Probe(false,true);
         if (args.Length != 0 && args[0]=="--probe") return Prism.Probe(args.Length>1);
-        Application.Run(new Launcher());
+        if(args.Length==1 && args[0]=="--input-test") Application.Run(new InputTest());
+        else Application.Run(new Launcher());
         return 0;
     }
 }
@@ -62,13 +64,17 @@ class AccessWindow : Form {
 
 class Launcher : AccessWindow {
     public Launcher() : base("MKT Access — Snowboy 1.0.2") {
-        Add("Оффлайн", delegate { Open(378,185); }, "Аркада / Тренировка");
-        Add("Онлайн", delegate { Open(140,185); }, "Сетевая игра Kaillera");
-        Add("Настройки", delegate { Open(130,256); }, "Управление и графика");
-        Add("Проверить речевой вывод Prism", delegate {
+        Add(Loc.T("offline"), delegate { Open(378,185); }, Loc.T("offlineDetail"));
+        Add(Loc.T("online"), delegate { Open(140,185); }, Loc.T("onlineDetail"));
+        Add(Loc.T("settings"), delegate { Open(130,256); }, Loc.T("settingsDetail"));
+        Add(Loc.T("testSpeech"), delegate {
             Process.Start(Application.ExecutablePath,"--probe");
         });
-        Add("Выход", delegate { Close(); });
+        Add(Loc.T("view"), delegate {
+            using(var viewer=new BindingViewer()) viewer.ShowDialog(this);
+        }, Loc.T("devices"));
+        Add(Loc.T("testInput"), delegate { using(var test=new InputTest()) test.ShowDialog(this); });
+        Add(Loc.T("exit"), delegate { Close(); });
     }
     [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rect r);
@@ -84,7 +90,7 @@ class Launcher : AccessWindow {
             string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Mortal Kombat Trilogy (Snowboy).lnk");
             const string game="mktrilw_snowboy";
             if(Process.GetProcessesByName(game).Length==0) {
-                if(!File.Exists(path)) throw new Exception("Не найден ярлык "+path);
+                if(!File.Exists(path)) throw new Exception(Loc.T("shortcut",path));
                 Process.Start(path);
             }
             for(int i=0;i<60;i++) {
@@ -103,11 +109,11 @@ class Launcher : AccessWindow {
                 int point=(y*r.bottom/486 << 16) | (x*r.right/520);
                 SetForegroundWindow(h);
                 if(!PostMessage(h,0x201,1,point) || !PostMessage(h,0x202,0,point))
-                    throw new Exception("Snowboy не принял сообщение мыши.");
+                    throw new Exception(Loc.T("clickFailed"));
                 return;
             }
-            throw new Exception("Не найдено главное меню Snowboy 1.0.2. Проверьте обновления и закройте другие окна игры.");
-        } catch(Exception e) { MessageBox.Show(this,e.Message,"Ошибка запуска"); }
+            throw new Exception(Loc.T("menuMissing"));
+        } catch(Exception e) { MessageBox.Show(this,e.Message,Loc.T("launchError")); }
         finally { Enabled=true; }
     }
 }

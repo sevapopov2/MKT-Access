@@ -1,0 +1,498 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MKT Access\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, csharp-format
+msgctxt "duplicate"
+msgid "Duplicate setting {0}"
+msgstr ""
+
+#, csharp-format
+msgctxt "missingName"
+msgid "Missing name {0}"
+msgstr ""
+
+msgctxt "unbound"
+msgid "Unassigned"
+msgstr ""
+
+#, csharp-format
+msgctxt "raw"
+msgid "Type {0}, code {1}"
+msgstr ""
+
+#, csharp-format
+msgctxt "slot"
+msgid "{0}, key {1}: {2}"
+msgstr ""
+
+#, csharp-format
+msgctxt "invalid"
+msgid "Check setting {0}"
+msgstr ""
+
+msgctxt "player"
+msgid "Player"
+msgstr ""
+
+msgctxt "bindings"
+msgid "Bindings"
+msgstr ""
+
+msgctxt "viewer"
+msgid "Snowboy bindings \u2014 read only"
+msgstr ""
+
+msgctxt "player1"
+msgid "Player 1 (main)"
+msgstr ""
+
+msgctxt "player2"
+msgid "Player 2 (offline)"
+msgstr ""
+
+msgctxt "reload"
+msgid "Reload and compare"
+msgstr ""
+
+msgctxt "open"
+msgid "Open controls.cfg"
+msgstr ""
+
+msgctxt "close"
+msgid "Close"
+msgstr ""
+
+msgctxt "fileFilter"
+msgid "Snowboy settings"
+msgstr ""
+
+#, csharp-format
+msgctxt "difference"
+msgid "Player {0}. {1} \u2192 {2}"
+msgstr ""
+
+#, csharp-format
+msgctxt "viewerPath"
+msgid "Bindings \u2014 read only \u2014 {0}"
+msgstr ""
+
+msgctxt "changes"
+msgid "Binding changes"
+msgstr ""
+
+msgctxt "changesName"
+msgid "Changes"
+msgstr ""
+
+msgctxt "unchanged"
+msgid "Bindings have not changed."
+msgstr ""
+
+msgctxt "readError"
+msgid "Could not read settings"
+msgstr ""
+
+msgctxt "offline"
+msgid "Offline"
+msgstr ""
+
+msgctxt "offlineDetail"
+msgid "Arcade / Training"
+msgstr ""
+
+msgctxt "online"
+msgid "Online"
+msgstr ""
+
+msgctxt "onlineDetail"
+msgid "Kaillera network play"
+msgstr ""
+
+msgctxt "settings"
+msgid "Settings"
+msgstr ""
+
+msgctxt "settingsDetail"
+msgid "Controls and graphics"
+msgstr ""
+
+msgctxt "testSpeech"
+msgid "Test Prism speech output"
+msgstr ""
+
+msgctxt "view"
+msgid "View bindings"
+msgstr ""
+
+msgctxt "devices"
+msgid "Keyboard and gamepad"
+msgstr ""
+
+msgctxt "testInput"
+msgid "Gamepad and keyboard test"
+msgstr ""
+
+msgctxt "exit"
+msgid "Exit"
+msgstr ""
+
+#, csharp-format
+msgctxt "shortcut"
+msgid "Shortcut not found: {0}"
+msgstr ""
+
+msgctxt "clickFailed"
+msgid "Snowboy rejected the mouse message."
+msgstr ""
+
+msgctxt "menuMissing"
+msgid "Snowboy 1.0.2 menu not found. Check for updates and close other game windows."
+msgstr ""
+
+msgctxt "launchError"
+msgid "Launch error"
+msgstr ""
+
+msgctxt "noDll"
+msgid "Missing prism.dll in the application folder."
+msgstr ""
+
+msgctxt "initError"
+msgid "Prism failed to start."
+msgstr ""
+
+#, csharp-format
+msgctxt "engines"
+msgid "Included in Prism: {0}"
+msgstr ""
+
+#, csharp-format
+msgctxt "noEngine"
+msgid "Could not connect to NVDA, JAWS or SAPI. {0}"
+msgstr ""
+
+#, csharp-format
+msgctxt "speechTitle"
+msgid "Prism test \u2014 {0}"
+msgstr ""
+
+msgctxt "engineList"
+msgid "Included engines, including those not installed"
+msgstr ""
+
+msgctxt "speak"
+msgid "Speak test phrase"
+msgstr ""
+
+msgctxt "interrupt"
+msgid "Interrupt and speak a short message"
+msgstr ""
+
+msgctxt "stop"
+msgid "Stop speech"
+msgstr ""
+
+#, csharp-format
+msgctxt "phrase"
+msgid "Speech test. M K T Access is using {0}. Press the interrupt button to replace this message."
+msgstr ""
+
+msgctxt "interrupted"
+msgid "Speech interrupted."
+msgstr ""
+
+#, csharp-format
+msgctxt "speechFailure"
+msgid "Prism error {0}. Close and reopen the test."
+msgstr ""
+
+msgctxt "speechError"
+msgid "Prism error"
+msgstr ""
+
+msgctxt "input"
+msgid "Input test"
+msgstr ""
+
+msgctxt "unknown"
+msgid "unknown"
+msgstr ""
+
+#, csharp-format
+msgctxt "timestamp"
+msgid "{0} ms. {1}"
+msgstr ""
+
+msgctxt "noPad"
+msgid "No gamepads. You can test the keyboard."
+msgstr ""
+
+msgctxt "prompt"
+msgid "Press a gamepad button or keyboard key."
+msgstr ""
+
+msgctxt "disconnected"
+msgid "Gamepad disconnected"
+msgstr ""
+
+msgctxt "hint"
+msgid "Tab for buttons. Esc to close."
+msgstr ""
+
+msgctxt "showLog"
+msgid "Read log"
+msgstr ""
+
+msgctxt "log"
+msgid "Input log"
+msgstr ""
+
+msgctxt "refresh"
+msgid "Refresh devices"
+msgstr ""
+
+#, csharp-format
+msgctxt "keyboardLog"
+msgid "Keyboard: {0}"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.square"
+msgid "Square"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.cross"
+msgid "Cross"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.circle"
+msgid "Circle"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.triangle"
+msgid "Triangle"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.L1"
+msgid "L1"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.R1"
+msgid "R1"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.L2"
+msgid "L2"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.R2"
+msgid "R2"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.create"
+msgid "Create"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.options"
+msgid "Options"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.L3"
+msgid "L3"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.R3"
+msgid "R3"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.PS"
+msgid "PS"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.touch"
+msgid "Touchpad"
+msgstr ""
+
+#. Controller button label.
+msgctxt "pad.mic"
+msgid "Microphone"
+msgstr ""
+
+msgctxt "hat.0"
+msgid "D-pad Up"
+msgstr ""
+
+msgctxt "hat.1"
+msgid "D-pad Up-right"
+msgstr ""
+
+msgctxt "hat.2"
+msgid "D-pad Right"
+msgstr ""
+
+msgctxt "hat.3"
+msgid "D-pad Down-right"
+msgstr ""
+
+msgctxt "hat.4"
+msgid "D-pad Down"
+msgstr ""
+
+msgctxt "hat.5"
+msgid "D-pad Down-left"
+msgstr ""
+
+msgctxt "hat.6"
+msgid "D-pad Left"
+msgstr ""
+
+msgctxt "hat.7"
+msgid "D-pad Up-left"
+msgstr ""
+
+#. {0} is the key or button name. Spoken when switching devices.
+#, csharp-format
+msgctxt "keyboard"
+msgid "Keyboard, {0}"
+msgstr ""
+
+#. {0} is the key or button name. Spoken when switching devices.
+#, csharp-format
+msgctxt "gamepad"
+msgid "Gamepad, {0}"
+msgstr ""
+
+#, csharp-format
+msgctxt "button"
+msgid "Button {0}"
+msgstr ""
+
+#, csharp-format
+msgctxt "connected"
+msgid "Input {0}: {1} {2}"
+msgstr ""
+
+#, csharp-format
+msgctxt "lost"
+msgid "Input {0}. Disconnected"
+msgstr ""
+
+#, csharp-format
+msgctxt "padLog"
+msgid "Gamepad. Input {0}. {1}"
+msgstr ""
+
+#, csharp-format
+msgctxt "numbered"
+msgid "{0}, button {1}"
+msgstr ""
+
+msgctxt "key.Shift"
+msgid "Shift"
+msgstr ""
+
+msgctxt "key.Space"
+msgid "Space"
+msgstr ""
+
+msgctxt "key.Return"
+msgid "Enter"
+msgstr ""
+
+msgctxt "key.Enter"
+msgid "Enter"
+msgstr ""
+
+msgctxt "key.Up"
+msgid "Up arrow"
+msgstr ""
+
+msgctxt "key.Down"
+msgid "Down arrow"
+msgstr ""
+
+msgctxt "key.Left"
+msgid "Left arrow"
+msgstr ""
+
+msgctxt "key.Right"
+msgid "Right arrow"
+msgstr ""
+
+msgctxt "key.Back"
+msgid "Backspace"
+msgstr ""
+
+msgctxt "key.Delete"
+msgid "Delete"
+msgstr ""
+
+#, csharp-format
+msgctxt "modified"
+msgid "{0} + {1}"
+msgstr ""
+
+msgctxt "action.UP"
+msgid "UP"
+msgstr ""
+
+msgctxt "action.DOWN"
+msgid "DOWN"
+msgstr ""
+
+msgctxt "action.LEFT"
+msgid "LEFT"
+msgstr ""
+
+msgctxt "action.RIGHT"
+msgid "RIGHT"
+msgstr ""
+
+msgctxt "action.SELECT/AGRESSOR"
+msgid "SELECT/AGRESSOR"
+msgstr ""
+
+msgctxt "action.START"
+msgid "START"
+msgstr ""
+
+msgctxt "action.HIGH PUNCH"
+msgid "HIGH PUNCH"
+msgstr ""
+
+msgctxt "action.LOW PUNCH"
+msgid "LOW PUNCH"
+msgstr ""
+
+msgctxt "action.HIGH KICK"
+msgid "HIGH KICK"
+msgstr ""
+
+msgctxt "action.LOW KICK"
+msgid "LOW KICK"
+msgstr ""
+
+msgctxt "action.BLOCK"
+msgid "BLOCK"
+msgstr ""
+
+msgctxt "action.RUN"
+msgid "RUN"
+msgstr ""

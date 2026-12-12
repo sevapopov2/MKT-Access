@@ -1,0 +1,500 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MKT Access\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#, csharp-format
+msgctxt "duplicate"
+msgid "Duplicate setting {0}"
+msgstr "Повтор параметра {0}"
+
+#, csharp-format
+msgctxt "missingName"
+msgid "Missing name {0}"
+msgstr "Нет названия {0}"
+
+msgctxt "unbound"
+msgid "Unassigned"
+msgstr "Не назначено"
+
+#, csharp-format
+msgctxt "raw"
+msgid "Type {0}, code {1}"
+msgstr "Тип {0}, код {1}"
+
+#, csharp-format
+msgctxt "slot"
+msgid "{0}, key {1}: {2}"
+msgstr "{0}, клавиша {1}: {2}"
+
+#, csharp-format
+msgctxt "invalid"
+msgid "Check setting {0}"
+msgstr "Проверьте параметр {0}"
+
+msgctxt "player"
+msgid "Player"
+msgstr "Игрок"
+
+msgctxt "bindings"
+msgid "Bindings"
+msgstr "Назначения"
+
+msgctxt "viewer"
+msgid "Snowboy bindings \u2014 read only"
+msgstr "Назначения Snowboy — только чтение"
+
+msgctxt "player1"
+msgid "Player 1 (main)"
+msgstr "Игрок 1 (основной)"
+
+msgctxt "player2"
+msgid "Player 2 (offline)"
+msgstr "Игрок 2 (оффлайн)"
+
+msgctxt "reload"
+msgid "Reload and compare"
+msgstr "Обновить и сравнить"
+
+msgctxt "open"
+msgid "Open controls.cfg"
+msgstr "Открыть controls.cfg"
+
+msgctxt "close"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "fileFilter"
+msgid "Snowboy settings"
+msgstr "Настройки Snowboy"
+
+#, csharp-format
+msgctxt "difference"
+msgid "Player {0}. {1} \u2192 {2}"
+msgstr "Игрок {0}. {1} → {2}"
+
+#, csharp-format
+msgctxt "viewerPath"
+msgid "Bindings \u2014 read only \u2014 {0}"
+msgstr "Назначения — только чтение — {0}"
+
+msgctxt "changes"
+msgid "Binding changes"
+msgstr "Изменения назначений"
+
+msgctxt "changesName"
+msgid "Changes"
+msgstr "Изменения"
+
+msgctxt "unchanged"
+msgid "Bindings have not changed."
+msgstr "Назначения не изменились."
+
+msgctxt "readError"
+msgid "Could not read settings"
+msgstr "Не удалось прочитать настройки"
+
+msgctxt "offline"
+msgid "Offline"
+msgstr "Оффлайн"
+
+msgctxt "offlineDetail"
+msgid "Arcade / Training"
+msgstr "Аркада / Тренировка"
+
+msgctxt "online"
+msgid "Online"
+msgstr "Онлайн"
+
+msgctxt "onlineDetail"
+msgid "Kaillera network play"
+msgstr "Сетевая игра Kaillera"
+
+msgctxt "settings"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "settingsDetail"
+msgid "Controls and graphics"
+msgstr "Управление и графика"
+
+msgctxt "testSpeech"
+msgid "Test Prism speech output"
+msgstr "Проверить речевой вывод Prism"
+
+msgctxt "view"
+msgid "View bindings"
+msgstr "Просмотреть назначения"
+
+msgctxt "devices"
+msgid "Keyboard and gamepad"
+msgstr "Клавиатура и геймпад"
+
+msgctxt "testInput"
+msgid "Gamepad and keyboard test"
+msgstr "Тест геймпада и клавиатуры"
+
+msgctxt "exit"
+msgid "Exit"
+msgstr "Выход"
+
+#, csharp-format
+msgctxt "shortcut"
+msgid "Shortcut not found: {0}"
+msgstr "Не найден ярлык {0}"
+
+msgctxt "clickFailed"
+msgid "Snowboy rejected the mouse message."
+msgstr "Snowboy не принял сообщение мыши."
+
+msgctxt "menuMissing"
+msgid "Snowboy 1.0.2 menu not found. Check for updates and close other game windows."
+msgstr "Не найдено главное меню Snowboy 1.0.2. Проверьте обновления и закройте другие окна игры."
+
+msgctxt "launchError"
+msgid "Launch error"
+msgstr "Ошибка запуска"
+
+msgctxt "noDll"
+msgid "Missing prism.dll in the application folder."
+msgstr "Нет prism.dll рядом с программой."
+
+msgctxt "initError"
+msgid "Prism failed to start."
+msgstr "Prism не запущен."
+
+#, csharp-format
+msgctxt "engines"
+msgid "Included in Prism: {0}"
+msgstr "В сборке Prism: {0}"
+
+#, csharp-format
+msgctxt "noEngine"
+msgid "Could not connect to NVDA, JAWS or SAPI. {0}"
+msgstr "Не удалось подключить NVDA, JAWS или SAPI. {0}"
+
+#, csharp-format
+msgctxt "speechTitle"
+msgid "Prism test \u2014 {0}"
+msgstr "Проверка Prism — {0}"
+
+msgctxt "engineList"
+msgid "Included engines, including those not installed"
+msgstr "Движки сборки, включая неустановленные"
+
+msgctxt "speak"
+msgid "Speak test phrase"
+msgstr "Произнести тестовую фразу"
+
+msgctxt "interrupt"
+msgid "Interrupt and speak a short message"
+msgstr "Прервать и произнести короткое сообщение"
+
+msgctxt "stop"
+msgid "Stop speech"
+msgstr "Остановить речь"
+
+#, csharp-format
+msgctxt "phrase"
+msgid "Speech test. M K T Access is using {0}. Press the interrupt button to replace this message."
+msgstr "Проверка речевого вывода. Программа Эм Ка Тэ Access использует {0}. Нажмите кнопку прерывания, чтобы заменить это сообщение."
+
+msgctxt "interrupted"
+msgid "Speech interrupted."
+msgstr "Прерывание работает."
+
+#, csharp-format
+msgctxt "speechFailure"
+msgid "Prism error {0}. Close and reopen the test."
+msgstr "Ошибка Prism {0}. Закройте проверку и откройте заново."
+
+msgctxt "speechError"
+msgid "Prism error"
+msgstr "Ошибка Prism"
+
+msgctxt "input"
+msgid "Input test"
+msgstr "Проверка ввода"
+
+msgctxt "unknown"
+msgid "unknown"
+msgstr "неизвестный"
+
+#, csharp-format
+msgctxt "timestamp"
+msgid "{0} ms. {1}"
+msgstr "{0} мс. {1}"
+
+msgctxt "noPad"
+msgid "No gamepads. You can test the keyboard."
+msgstr "Нет геймпадов. Можно проверить клавиатуру."
+
+msgctxt "prompt"
+msgid "Press a gamepad button or keyboard key."
+msgstr "Нажмите кнопку геймпада или клавишу."
+
+msgctxt "disconnected"
+msgid "Gamepad disconnected"
+msgstr "Геймпад отключён"
+
+msgctxt "hint"
+msgid "Tab for buttons. Esc to close."
+msgstr "Tab — к кнопкам. Esc — закрыть."
+
+msgctxt "showLog"
+msgid "Read log"
+msgstr "Прочитать журнал"
+
+msgctxt "log"
+msgid "Input log"
+msgstr "Журнал ввода"
+
+msgctxt "refresh"
+msgid "Refresh devices"
+msgstr "Обновить устройства"
+
+#, csharp-format
+msgctxt "keyboardLog"
+msgid "Keyboard: {0}"
+msgstr "Клавиатура: {0}"
+
+#. Controller button label.
+msgctxt "pad.square"
+msgid "Square"
+msgstr "Квадрат"
+
+#. Controller button label.
+msgctxt "pad.cross"
+msgid "Cross"
+msgstr "Крест"
+
+#. Controller button label.
+msgctxt "pad.circle"
+msgid "Circle"
+msgstr "Круг"
+
+#. Controller button label.
+msgctxt "pad.triangle"
+msgid "Triangle"
+msgstr "Треугольник"
+
+#. Controller button label.
+msgctxt "pad.L1"
+msgid "L1"
+msgstr "L1"
+
+#. Controller button label.
+msgctxt "pad.R1"
+msgid "R1"
+msgstr "R1"
+
+#. Controller button label.
+msgctxt "pad.L2"
+msgid "L2"
+msgstr "L2"
+
+#. Controller button label.
+msgctxt "pad.R2"
+msgid "R2"
+msgstr "R2"
+
+#. Controller button label.
+msgctxt "pad.create"
+msgid "Create"
+msgstr "Create"
+
+#. Controller button label.
+msgctxt "pad.options"
+msgid "Options"
+msgstr "Options"
+
+#. Controller button label.
+msgctxt "pad.L3"
+msgid "L3"
+msgstr "L3"
+
+#. Controller button label.
+msgctxt "pad.R3"
+msgid "R3"
+msgstr "R3"
+
+#. Controller button label.
+msgctxt "pad.PS"
+msgid "PS"
+msgstr "PS"
+
+#. Controller button label.
+msgctxt "pad.touch"
+msgid "Touchpad"
+msgstr "Сенсорная панель"
+
+#. Controller button label.
+msgctxt "pad.mic"
+msgid "Microphone"
+msgstr "Микрофон"
+
+msgctxt "hat.0"
+msgid "D-pad Up"
+msgstr "Крестовина вверх"
+
+msgctxt "hat.1"
+msgid "D-pad Up-right"
+msgstr "Крестовина вверх вправо"
+
+msgctxt "hat.2"
+msgid "D-pad Right"
+msgstr "Крестовина вправо"
+
+msgctxt "hat.3"
+msgid "D-pad Down-right"
+msgstr "Крестовина вниз вправо"
+
+msgctxt "hat.4"
+msgid "D-pad Down"
+msgstr "Крестовина вниз"
+
+msgctxt "hat.5"
+msgid "D-pad Down-left"
+msgstr "Крестовина вниз влево"
+
+msgctxt "hat.6"
+msgid "D-pad Left"
+msgstr "Крестовина влево"
+
+msgctxt "hat.7"
+msgid "D-pad Up-left"
+msgstr "Крестовина вверх влево"
+
+#. {0} is the key or button name. Spoken when switching devices.
+#, csharp-format
+msgctxt "keyboard"
+msgid "Keyboard, {0}"
+msgstr "Клавиатура, {0}"
+
+#. {0} is the key or button name. Spoken when switching devices.
+#, csharp-format
+msgctxt "gamepad"
+msgid "Gamepad, {0}"
+msgstr "Геймпад, {0}"
+
+#, csharp-format
+msgctxt "button"
+msgid "Button {0}"
+msgstr "Кнопка {0}"
+
+#, csharp-format
+msgctxt "connected"
+msgid "Input {0}: {1} {2}"
+msgstr "Вход {0}: {1} {2}"
+
+#, csharp-format
+msgctxt "lost"
+msgid "Input {0}. Disconnected"
+msgstr "Вход {0}. Отключён"
+
+#, csharp-format
+msgctxt "padLog"
+msgid "Gamepad. Input {0}. {1}"
+msgstr "Геймпад. Вход {0}. {1}"
+
+#, csharp-format
+msgctxt "numbered"
+msgid "{0}, button {1}"
+msgstr "{0}, кнопка {1}"
+
+msgctxt "key.Shift"
+msgid "Shift"
+msgstr "Shift"
+
+msgctxt "key.Space"
+msgid "Space"
+msgstr "Пробел"
+
+msgctxt "key.Return"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key.Enter"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key.Up"
+msgid "Up arrow"
+msgstr "Стрелка вверх"
+
+msgctxt "key.Down"
+msgid "Down arrow"
+msgstr "Стрелка вниз"
+
+msgctxt "key.Left"
+msgid "Left arrow"
+msgstr "Стрелка влево"
+
+msgctxt "key.Right"
+msgid "Right arrow"
+msgstr "Стрелка вправо"
+
+msgctxt "key.Back"
+msgid "Backspace"
+msgstr "Забой"
+
+msgctxt "key.Delete"
+msgid "Delete"
+msgstr "Удалить"
+
+#, csharp-format
+msgctxt "modified"
+msgid "{0} + {1}"
+msgstr "{0} + {1}"
+
+msgctxt "action.UP"
+msgid "UP"
+msgstr "UP"
+
+msgctxt "action.DOWN"
+msgid "DOWN"
+msgstr "DOWN"
+
+msgctxt "action.LEFT"
+msgid "LEFT"
+msgstr "LEFT"
+
+msgctxt "action.RIGHT"
+msgid "RIGHT"
+msgstr "RIGHT"
+
+msgctxt "action.SELECT/AGRESSOR"
+msgid "SELECT/AGRESSOR"
+msgstr "SELECT/AGRESSOR"
+
+msgctxt "action.START"
+msgid "START"
+msgstr "START"
+
+msgctxt "action.HIGH PUNCH"
+msgid "HIGH PUNCH"
+msgstr "HIGH PUNCH"
+
+msgctxt "action.LOW PUNCH"
+msgid "LOW PUNCH"
+msgstr "LOW PUNCH"
+
+msgctxt "action.HIGH KICK"
+msgid "HIGH KICK"
+msgstr "HIGH KICK"
+
+msgctxt "action.LOW KICK"
+msgid "LOW KICK"
+msgstr "LOW KICK"
+
+msgctxt "action.BLOCK"
+msgid "BLOCK"
+msgstr "BLOCK"
+
+msgctxt "action.RUN"
+msgid "RUN"
+msgstr "RUN"
