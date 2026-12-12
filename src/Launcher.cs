@@ -16,29 +16,59 @@ static class Program {
     }
 }
 
-class Launcher : Form {
-    readonly FlowLayoutPanel panel = new FlowLayoutPanel {
-        Dock=DockStyle.Fill, FlowDirection=FlowDirection.TopDown, WrapContents=false,
-        Padding=new Padding(12), AutoScroll=true
+class AccessWindow : Form {
+    public TableLayoutPanel Panel { get { return panel; } }
+    protected readonly TableLayoutPanel panel = new TableLayoutPanel {
+        Dock=DockStyle.Top, ColumnCount=1, AutoSize=true, Padding=new Padding(12)
     };
-    public Launcher() {
-        Text="MKT Access — Snowboy 1.0.2";
+    public AccessWindow(string title) {
+        Text=title;
         Font=new Font("Segoe UI", 12);
-        ClientSize=new Size(500,350);
+        AutoScroll=true;
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         StartPosition=FormStartPosition.CenterScreen;
         Controls.Add(panel);
-        Add("Офлайн — аркада и тренировка", delegate { Open(378,185); });
-        Add("Онлайн — меню Kaillera", delegate { Open(140,185); });
-        Add("Настройки Snowboy (исходное окно)", delegate { Open(130,256); });
+    }
+    protected override void OnLoad(EventArgs e) {
+        var area=Screen.FromControl(this).WorkingArea;
+        int width=Math.Min(area.Width-48,Math.Max(490,Font.Height*23));
+        ClientSize=new Size(width,Math.Min(area.Height-80,panel.GetPreferredSize(new Size(width,0)).Height+8));
+        MinimumSize=new Size(Math.Min(390,Width),Math.Min(240,Height));
+        CenterToScreen();
+        base.OnLoad(e);
+    }
+    public void Add(string label, EventHandler handler, string detail=null) {
+        var b=new Button {
+            Text=detail==null?label:label+Environment.NewLine+detail,
+            AccessibleName=label, AccessibleDescription=detail,
+            Dock=DockStyle.Top, AutoSize=true, Padding=new Padding(6),
+            MinimumSize=new Size(0,48), UseVisualStyleBackColor=true
+        };
+        b.FlatStyle=FlatStyle.Flat;
+        b.FlatAppearance.BorderColor=SystemColors.WindowFrame;
+        b.GotFocus+=delegate {
+            b.BackColor=b.FlatAppearance.MouseOverBackColor=b.FlatAppearance.MouseDownBackColor=SystemColors.Highlight;
+            b.ForeColor=SystemColors.HighlightText;
+        };
+        b.LostFocus+=delegate {
+            b.BackColor=SystemColors.Control;
+            b.ForeColor=SystemColors.ControlText;
+            b.FlatAppearance.MouseOverBackColor=b.FlatAppearance.MouseDownBackColor=Color.Empty;
+        };
+        b.Click+=handler;
+        panel.Controls.Add(b);
+    }
+}
+
+class Launcher : AccessWindow {
+    public Launcher() : base("MKT Access — Snowboy 1.0.2") {
+        Add("Оффлайн", delegate { Open(378,185); }, "Аркада / Тренировка");
+        Add("Онлайн", delegate { Open(140,185); }, "Сетевая игра Kaillera");
+        Add("Настройки", delegate { Open(130,256); }, "Управление и графика");
         Add("Проверить речевой вывод Prism", delegate {
             Process.Start(Application.ExecutablePath,"--probe");
         });
         Add("Выход", delegate { Close(); });
-    }
-    void Add(string label, EventHandler handler) {
-        var b=new Button { Text=label, Width=450, Height=54, UseVisualStyleBackColor=true };
-        b.Click+=handler;
-        panel.Controls.Add(b);
     }
     [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rect r);

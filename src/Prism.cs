@@ -48,21 +48,21 @@ static class Prism {
             }
             if(selected==null) throw new Exception("Не удалось подключить NVDA, JAWS или SAPI. "+report);
             if(test) {Console.WriteLine("Selected: "+selected);return 0;}
-            var form=new Form { Text="Проверка Prism — "+selected, Width=560, Height=330, StartPosition=FormStartPosition.CenterScreen };
-            var box=new FlowLayoutPanel { Dock=DockStyle.Fill, FlowDirection=FlowDirection.TopDown, Padding=new Padding(12), WrapContents=false, AutoScroll=true };
-            form.Controls.Add(box);
+            var form=new AccessWindow("Проверка Prism — "+selected);
+            var box=new TextBox { ReadOnly=true,Multiline=true,Dock=DockStyle.Top,
+                Height=form.Font.Height*6,ScrollBars=ScrollBars.Vertical,
+                AccessibleName="Движки сборки, включая неустановленные",Text=report };
+            int index=0;
             foreach(string label in new[]{"Произнести тестовую фразу","Прервать и произнести короткое сообщение","Остановить речь","Закрыть"}) {
-                int command=box.Controls.Count;
-                var button=new Button {Text=label,Width=480,Height=38};
-                button.Click+=delegate {
+                int command=index++;
+                form.Add(label,delegate {
                     if(command==3){form.Close();return;}
                     string phrase=command==0?"Проверка речевого вывода. Программа Эм Ка Тэ Access использует "+selected+". Нажмите кнопку прерывания, чтобы заменить это сообщение.":"Прерывание работает.";
                     int rc=command==2?prism_backend_stop(backend):prism_backend_speak(backend,Encoding.UTF8.GetBytes(phrase+"\0"),(byte)command);
                     if(rc!=0) MessageBox.Show("Ошибка Prism "+rc+". Закройте проверку и откройте заново.");
-                };
-                box.Controls.Add(button);
+                });
             }
-            box.Controls.Add(new TextBox { ReadOnly=true,Multiline=true,Width=480,Height=55,AccessibleName="Движки сборки, включая неустановленные",Text=report });
+            form.Panel.Controls.Add(box);
             Application.Run(form);
             return 0;
         } catch(Exception e) {
