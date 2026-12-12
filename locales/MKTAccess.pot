@@ -496,3 +496,34 @@ msgstr ""
 msgctxt "action.RUN"
 msgid "RUN"
 msgstr ""
+
+msgctxt "backup"
+msgid "Save a new backup of the open file"
+msgstr ""
+
+msgctxt "compareCopy"
+msgid "Compare with a saved copy"
+msgstr ""
+
+#, csharp-format
+msgctxt "backupDone"
+msgid "Backup saved to {0}"
+msgstr ""
+
+msgctxt "backupError"
+msgid "Could not save backup"
+msgstr ""
+
+msgctxt "slotLabel"
+msgid "Binding slot"
+msgstr ""
+
+#, csharp-format
+msgctxt "slotNumber"
+msgid "Key {0}"
+msgstr ""
+
+#, csharp-format
+msgctxt "bindingPosition"
+msgid "{0} {1} of {2}"
+msgstr ""

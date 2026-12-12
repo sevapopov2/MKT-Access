@@ -498,3 +498,34 @@ msgstr "BLOCK"
 msgctxt "action.RUN"
 msgid "RUN"
 msgstr "RUN"
+
+msgctxt "backup"
+msgid "Save a new backup of the open file"
+msgstr "Сохранить новую копию открытого файла"
+
+msgctxt "compareCopy"
+msgid "Compare with a saved copy"
+msgstr "Сравнить с сохранённой копией"
+
+#, csharp-format
+msgctxt "backupDone"
+msgid "Backup saved to {0}"
+msgstr "Копия сохранена в {0}"
+
+msgctxt "backupError"
+msgid "Could not save backup"
+msgstr "Не удалось сохранить копию"
+
+msgctxt "slotLabel"
+msgid "Binding slot"
+msgstr "Номер назначения"
+
+#, csharp-format
+msgctxt "slotNumber"
+msgid "Key {0}"
+msgstr "Клавиша {0}"
+
+#, csharp-format
+msgctxt "bindingPosition"
+msgid "{0} {1} of {2}"
+msgstr "{0} {1} из {2}"

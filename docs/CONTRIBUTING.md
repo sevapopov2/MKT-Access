@@ -17,6 +17,7 @@ Close the app before rebuilding or run `.\build.ps1 -OutputDir bin/check -Test`.
 
 ## Find the right file
 
+- [Accessible lists](accessible-list.md) explains the focus events, component API and NVDA regression check.
 - [Device support](controllers.md) covers WinMM button numbers and the shared JSON catalog. Player bindings stay in Snowboy's local `controls.cfg`.
 - [Translations](localization.md) use Poedit and UTF-8 PO files.
 - [src](../src) contains the launcher and single-instance logic. Controllers handles device input, Configuration reads bindings, Localization reads catalogs and Speech calls Prism.
