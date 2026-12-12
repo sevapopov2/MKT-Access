@@ -69,7 +69,7 @@ internal sealed class InputTest : AccessWindow {
     readonly Dictionary<int,int[]> previous=new Dictionary<int,int[]>();
     readonly Dictionary<int,string> devices=new Dictionary<int,string>();
     internal static string Button(string id,int bit) {
-        string key=Loc.Profile(id,bit+1);
+        string key=ControllerProfiles.Current.ButtonKey(id,bit+1);
         return Loc.Lookup("pad."+key) ?? Loc.T("button",bit+1);
     }
     static string Identity(int index) {
@@ -122,7 +122,7 @@ internal sealed class InputTest : AccessWindow {
             string id=Identity(i);
             devices[i]=id;
             previous[i]=data;
-            Record(Loc.T("connected",i+1,Loc.Profile(id,0),id));
+            Record(Loc.T("connected",i+1,ControllerProfiles.Current.Name(id),id));
         }
         Report(devices.Count==0?Loc.T("noPad"):Loc.T("prompt"));
         log.Focus();
@@ -158,7 +158,7 @@ internal sealed class InputTest : AccessWindow {
             }
             foreach(int bit in ChangedCodes(previous[i],now)) {
                 string name=LabelFor(devices[i],bit);
-                bool known=bit<32 && Loc.Lookup("pad."+Loc.Profile(devices[i],bit+1))!=null;
+                bool known=bit<32 && Loc.Lookup("pad."+ControllerProfiles.Current.ButtonKey(devices[i],bit+1))!=null;
                 Record(Loc.T("padLog",i+1,known?Loc.T("numbered",name,bit+1):name));
                 if(echoes.Accept(devices[i]+"/"+bit,i,time))
                     Report(announcements.Next(Source.Gamepad,name),false);

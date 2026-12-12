@@ -1,4 +1,4 @@
-param([string]$OutputDir="bin")
+param([string]$OutputDir="bin", [switch]$Test)
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force bin | Out-Null
@@ -11,7 +11,17 @@ if (!(Test-Path $dll)) {
 if ((Get-FileHash $dll).Hash -ne "ADBE41D4C01435B3093C57B72C3E337394348D7C40EC4D22B98D9E29CC149697"){throw "Invalid DLL"}
 New-Item -ItemType Directory -Force "$OutputDir/locales" | Out-Null
 Copy-Item locales/*.po "$OutputDir/locales/"
-Copy-Item controllers.txt $OutputDir
+New-Item -ItemType Directory -Force "$OutputDir/resources/controllers" | Out-Null
+Copy-Item resources/controllers/controller-profiles.json "$OutputDir/resources/controllers/"
 Copy-Item $dll "$OutputDir/prism.dll"
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 "/out:$OutputDir\MKTAccess.exe" /resource:locales\MKTAccess.pot,MKTAccess.pot src\*.cs
+$compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+$options=@('/nologo','/reference:System.Web.Extensions.dll','/platform:x64',
+    '/resource:locales\MKTAccess.pot,MKTAccess.pot','/recurse:src\*.cs')
+& $compiler /target:winexe "/out:$OutputDir\MKTAccess.exe" @options
 if ($LASTEXITCODE){throw "Compilation failed"}
+if ($Test) {
+    & $compiler /main:BindingTests "/out:$OutputDir\BindingTests.exe" @options tests\BindingTests.cs
+    if ($LASTEXITCODE){throw "Test compilation failed"}
+    & "$OutputDir/BindingTests.exe"
+    if ($LASTEXITCODE){throw "Tests failed"}
+}

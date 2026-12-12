@@ -1,1 +1,0 @@
-054C:0CE6=DualSense,square,cross,circle,triangle,L1,R1,L2,R2,create,options,L3,R3,PS,touch,mic

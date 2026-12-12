@@ -1,15 +1,10 @@
-# Перевод MKT Access в Poedit
+# Translating MKT Access with Poedit
 
-Приложение выбирает перевод по языку интерфейса Windows при запуске. Например, для ru-RU сначала используется ru-RU.po (или ru_RU.po), затем ru.po, затем встроенный английский текст. Прежний language.txt не используется. Язык Snowboy и голос скринридера не меняются.
+[По-русски](localization.ru.md) · [Controller profiles](controllers.md)
 
-1. В Poedit создайте перевод из [MKTAccess.pot](../locales/MKTAccess.pot) и выберите язык. Для обновления существующего перевода откройте его и обновите из этого шаблона.
-2. Сохраните перевод в UTF-8 в папке locales рядом с MKTAccess.exe, например как es.po или pt_BR.po. Перезапустите MKT Access. Файл .mo не нужен.
-3. Чтобы поделиться переводом, добавьте .po в папку locales исходного проекта. При сборке её файлы копируются к программе.
+1. Create a translation from [MKTAccess.pot](../locales/MKTAccess.pot) or update an existing PO file from that template.
+2. Save the UTF-8 file under locales using a language code such as es.po or pt_BR.po. Rebuild the app or copy the file to the locales folder beside MKTAccess.exe and restart. No MO file is needed.
+3. Translate msgstr and preserve msgctxt and the English msgid. Keep numbered placeholders such as {0} and {1}. You can reorder them. The reader handles singular entries with context. It skips fuzzy, obsolete and empty entries.
+4. Check the result with the corresponding Windows display language. The launcher tries the regional language, its parent and then built-in English for each message. This setting does not change the game language or the screen reader voice.
 
-Переводите msgstr. Сохраняйте английский msgid и контекст msgctxt. Параметры {0}, {1}, {2} можно менять местами. Пустые, устаревшие и помеченные fuzzy строки пропускаются. Приложение поддерживает одиночные сообщения с контекстом. Формы множественного числа пока не используются.
-
-Для строк keyboard и gamepad параметр {0} обозначает нажатую клавишу или кнопку. В button это номер неизвестной кнопки. Для перевода названия «Крест» найдите контекст pad.cross. Направления hat.0–hat.7 начинаются сверху и идут по часовой стрелке. Для добавления новых исходных строк измените шаблон и пересоберите приложение.
-
-## Профили WinMM
-
-В controllers.txt ключ — VID:PID. Затем идут модель и идентификаторы кнопок в порядке WinMM с кнопки 1. Для пропуска позиции оставьте её пустой. Названия берутся из контекстов pad.*. Профиль не нужно менять при переводе. Для неизвестных кнопок используется номер.
+The keyboard and gamepad contexts use {0} for the pressed key or button. The button context uses {0} for an unknown button number. Look for pad.cross to translate Cross. D-pad directions run clockwise from hat.0 (up) through hat.7. Add new English messages to the template and rebuild to embed it.

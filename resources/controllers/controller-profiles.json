@@ -1,0 +1,27 @@
+{
+  "controllers": {
+    "dualsense": {
+      "name": "DualSense",
+      "manufacturer": "Sony",
+      "vendorId": "054C",
+      "productId": "0CE6",
+      "buttons": {
+        "1": "square",
+        "2": "cross",
+        "3": "circle",
+        "4": "triangle",
+        "5": "L1",
+        "6": "R1",
+        "7": "L2",
+        "8": "R2",
+        "9": "create",
+        "10": "options",
+        "11": "L3",
+        "12": "R3",
+        "13": "PS",
+        "14": "touch",
+        "15": "mic"
+      }
+    }
+  }
+}

@@ -6,6 +6,17 @@ class BindingTests {
     static void Main(string[] args) {
         string path=Path.GetTempFileName();
         try {
+            var profiles=ControllerProfiles.Current;
+            string[] keys="square,cross,circle,triangle,L1,R1,L2,R2,create,options,L3,R3,PS,touch,mic".Split(',');
+            for(int i=0;i<keys.Length;i++)
+                if(profiles.ButtonKey("054c:0ce6",i+1)!=keys[i]) throw new Exception("DualSense button "+(i+1));
+            File.WriteAllText(path,@"{""controllers"":{""sample"":{""vendorId"":""1234"",""productId"":""ABCD"",""name"":""Sample"",""buttons"":{""3"":""circle"",""1"":""square""}}}}");
+            var sampleProfile=new ControllerProfiles(path);
+            if(sampleProfile.Name("1234:abcd")!="Sample" || sampleProfile.ButtonKey("1234:ABCD",2)!="" ||
+               sampleProfile.ButtonKey("1234:ABCD",3)!="circle") throw new Exception("Sparse profile");
+            File.WriteAllText(path,"{broken");
+            if(new ControllerProfiles(path).Name("054C:0CE6")!="") throw new Exception("Invalid JSON");
+            Console.WriteLine("PASS: 15 buttons, sparse numbering, invalid JSON");
             Console.WriteLine("UI: "+System.Globalization.CultureInfo.CurrentUICulture.Name+" / "+Loc.T("offline"));
             Loc.Select("en-US");
             var english=new InputTest.Announcements();
@@ -63,9 +74,6 @@ class BindingTests {
                !filter.Accept("L1",1,250)) throw new Exception("Input echo");
             if(InputTest.Button("unknown",1)!="Кнопка 2") throw new Exception("Wrong profile");
             if(String.Join("",InputTest.Changes("unknown",current,current))!="") throw new Exception("Repeat");
-            string original=File.ReadAllText(args[0]);
-            var rows=Bindings.Read(args[0]);
-            if(rows.Length!=72 || !rows[0].StartsWith("UP,") || !rows[71].StartsWith("RUN,")) throw new Exception("Order");
             var sample=new System.Text.StringBuilder();
             for(int p=1;p<=2;p++) for(int a=0;a<12;a++) {
                 sample.AppendLine("[P"+p+"_Action_"+a+"]").AppendLine("Name = P"+p+" Action"+a);
@@ -75,11 +83,17 @@ class BindingTests {
                 }
             }
             File.WriteAllText(path,sample.ToString());
-            rows=Bindings.Read(path);
+            var rows=Bindings.Read(path);
+            if(rows.Length!=72 || !rows[0].StartsWith("Action0,") || !rows[71].StartsWith("Action11,")) throw new Exception("Order");
+            if(File.ReadAllText(path)!=sample.ToString()) throw new Exception("Config changed");
             if(!rows[36].EndsWith("Тип 7, код 0") || !rows[0].EndsWith("Не назначено")) throw new Exception("Zero code");
             File.WriteAllText(path,sample.ToString().Replace("Bind_1_Code = 0","Bind_1_Code = ?"));
             try {Bindings.Read(path);throw new Exception("Invalid data accepted");} catch(InvalidDataException) {}
-            if(File.ReadAllText(args[0])!=original) throw new Exception("Config changed");
+            if(args.Length>0) {
+                string original=File.ReadAllText(args[0]);
+                if(Bindings.Read(args[0]).Length!=72 || File.ReadAllText(args[0])!=original)
+                    throw new Exception("External config");
+            }
             Console.WriteLine("PASS: 72 slots, order, nonzero type, invalid data, original unchanged");
         } finally { File.Delete(path); }
     }

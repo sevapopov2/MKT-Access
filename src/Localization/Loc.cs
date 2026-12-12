@@ -5,24 +5,12 @@ using System.Text.RegularExpressions;
 
 internal static class Loc {
     static readonly string root=AppDomain.CurrentDomain.BaseDirectory;
-    static readonly Dictionary<string,string> profiles=Read(Path.Combine(root,"controllers.txt"));
     static readonly Dictionary<string,string> fallback;
     static Dictionary<string,string> strings;
     static Loc() {
         using(var reader=new StreamReader(typeof(Loc).Assembly.GetManifestResourceStream("MKTAccess.pot")))
             fallback=Po.Load(reader,null);
         Select(System.Globalization.CultureInfo.CurrentUICulture.Name);
-    }
-    static Dictionary<string,string> Read(string path) {
-        var result=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
-        if(File.Exists(path)) foreach(string raw in File.ReadAllLines(path)) {
-            string line=raw.Trim();
-            int split=line.IndexOf('=');
-            if(split<=0 || line.StartsWith("#")) continue;
-            string value=line.Substring(split+1).Trim();
-            if(value.Length>0) result[line.Substring(0,split).Trim()]=value;
-        }
-        return result;
     }
     internal static void Select(string language) {
         strings=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
@@ -52,11 +40,5 @@ internal static class Loc {
             }
             return "["+key+"]";
         }
-    }
-    internal static string Profile(string id,int index) {
-        string row;
-        if(!profiles.TryGetValue(id,out row)) return "";
-        string[] cells=row.Split(',');
-        return index>=0 && index<cells.Length ? cells[index].Trim() : "";
     }
 }
