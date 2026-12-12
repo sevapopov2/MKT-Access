@@ -1,0 +1,17 @@
+# Local builds and IDE files
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.log
+.env
+
+# Local game files and backups
+/game/
+/backups/
+controls.cfg
+MKTRILW.INI
+*.exe
+*.dll
+*.BIN
