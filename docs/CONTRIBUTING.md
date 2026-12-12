@@ -27,3 +27,7 @@ Close the app before rebuilding or run `.\build.ps1 -OutputDir bin/check -Test`.
 Open a [GitHub issue](https://github.com/sevapopov2/MKT-Access/issues/new) with steps, expected and actual behavior, Windows version, interface language and relevant screen reader or device details. Share only the relevant, redacted log lines.
 
 For a pull request, fork the repository, create a branch from main, make a focused change and run the tests above. Push the branch to your fork and open a pull request against main. Describe what changed, how you tested it and any untested hardware. For interface changes, check keyboard focus, screen reader announcements and visible labels. Keep game files, local settings, backups and compiled binaries out of the commit.
+
+## Licensing contributions
+
+Submit contributions under [GPL-3.0-or-later](../LICENSE). Only include material you have permission to contribute. Private changes can stay private. If you distribute a modified build, give recipients access to its complete corresponding source under the applicable GPL version, including the changes and build scripts. You do not have to submit a pull request.

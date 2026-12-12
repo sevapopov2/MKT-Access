@@ -31,3 +31,9 @@ The game and the Snowboy mod must be obtained separately.
 ## Contributing
 
 See [Contributing](docs/CONTRIBUTING.md) for the project layout, tests and pull requests. To add a device, edit the [shared controller profiles](resources/controllers/controller-profiles.json). Personal bindings stay in Snowboy's local controls.cfg. See the [controller guide](docs/controllers.md) and [Poedit guide](docs/localization.md).
+
+## License
+
+Copyright © 2026 Vsevolod Popov. MKT Access is licensed under the [GNU General Public License](LICENSE), either version 3 or, at your option, any later version published by the Free Software Foundation (`GPL-3.0-or-later`). It comes without warranty.
+
+Prism is a separate dependency under [MPL 2.0](https://github.com/ethindp/prism/blob/v0.18.4/LICENSE). Third-party components retain their own licenses. This license does not grant rights to Mortal Kombat Trilogy or the Snowboy mod.

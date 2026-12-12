@@ -10,6 +10,7 @@ if (!(Test-Path $dll)) {
 }
 if ((Get-FileHash $dll).Hash -ne "ADBE41D4C01435B3093C57B72C3E337394348D7C40EC4D22B98D9E29CC149697"){throw "Invalid DLL"}
 New-Item -ItemType Directory -Force "$OutputDir/locales" | Out-Null
+Copy-Item LICENSE "$OutputDir/LICENSE"
 Copy-Item locales/*.po "$OutputDir/locales/"
 New-Item -ItemType Directory -Force "$OutputDir/resources/controllers" | Out-Null
 Copy-Item resources/controllers/controller-profiles.json "$OutputDir/resources/controllers/"

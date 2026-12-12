@@ -32,3 +32,9 @@
 ## Как участвовать
 
 В [инструкции для контрибьюторов](docs/CONTRIBUTING.ru.md) описаны структура проекта, тесты и отправка изменений. Для добавления устройства измените [общую базу профилей](resources/controllers/controller-profiles.json). Личные назначения остаются в controls.cfg в папке игры. Подробнее см. [руководство по контроллерам](docs/controllers.ru.md).
+
+## Лицензия
+
+© 2026 Vsevolod Popov. MKT Access распространяется по [GNU General Public License](LICENSE) версии 3 или, по вашему выбору, любой более поздней версии, опубликованной Free Software Foundation (`GPL-3.0-or-later`). Программа предоставляется без гарантий.
+
+Библиотека Prism распространяется по [MPL 2.0](https://github.com/ethindp/prism/blob/v0.18.4/LICENSE). Сторонние компоненты сохраняют собственные лицензии. Лицензия проекта не предоставляет прав на Mortal Kombat Trilogy или мод Snowboy.
