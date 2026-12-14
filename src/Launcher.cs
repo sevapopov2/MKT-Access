@@ -38,10 +38,12 @@ class AccessWindow : Form {
         StartPosition=FormStartPosition.CenterScreen;
         Controls.Add(panel);
     }
-    protected override void OnLoad(EventArgs e) {
-        var area=Screen.FromControl(this).WorkingArea;
+    protected virtual Size InitialClientSize(Rectangle area) {
         int width=Math.Min(area.Width-48,Math.Max(490,Font.Height*23));
-        ClientSize=new Size(width,Math.Min(area.Height-80,panel.GetPreferredSize(new Size(width,0)).Height+8));
+        return new Size(width,Math.Min(area.Height-80,panel.GetPreferredSize(new Size(width,0)).Height+8));
+    }
+    protected override void OnLoad(EventArgs e) {
+        ClientSize=InitialClientSize(Screen.FromControl(this).WorkingArea);
         MinimumSize=new Size(Math.Min(390,Width),Math.Min(240,Height));
         CenterToScreen();
         base.OnLoad(e);
@@ -77,8 +79,23 @@ class Launcher : AccessWindow {
         Add(Loc.T("testSpeech"), delegate {
             Process.Start(Application.ExecutablePath,"--probe");
         });
-        Add(Loc.T("view"), delegate {
-            using(var viewer=new BindingViewer()) viewer.ShowDialog(this);
+        Add(Loc.T("view"), delegate(object sender,EventArgs e) {
+            using(var viewer=new BindingViewer()) {
+                if(!viewer.TryLoadBindings(this)) return;
+                // Keep a foreground window throughout both sides of the modal handoff.
+                viewer.Activated+=delegate { if(Visible) Hide(); };
+                viewer.FormClosed+=delegate {
+                    if(!IsDisposed && !Disposing && !Visible) Show();
+                };
+                try { viewer.ShowDialog(this); }
+                finally {
+                    if(!IsDisposed && !Disposing) {
+                        Show();
+                        Activate();
+                        ((Button)sender).Focus();
+                    }
+                }
+            }
         }, Loc.T("devices"));
         Add(Loc.T("testInput"), delegate { OpenTest(); });
         Add(Loc.T("exit"), delegate { Close(); });

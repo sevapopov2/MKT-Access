@@ -72,7 +72,7 @@ internal sealed class InputTest : AccessWindow {
         string key=ControllerProfiles.Current.ButtonKey(id,bit+1);
         return Loc.Lookup("pad."+key) ?? Loc.T("button",bit+1);
     }
-    static string Identity(int index) {
+    internal static string Identity(int index) {
         IntPtr caps=Marshal.AllocHGlobal(728);
         try {
             if(joyGetDevCapsW((UIntPtr)index,caps,728)!=0) return Loc.T("unknown");
@@ -127,7 +127,7 @@ internal sealed class InputTest : AccessWindow {
         Report(devices.Count==0?Loc.T("noPad"):Loc.T("prompt"));
         log.Focus();
     }
-    static int[] Read(int index) {
+    internal static int[] Read(int index) {
         int[] data=new int[13]; data[0]=52; data[1]=255;
         return joyGetPosEx(index,data)==0?data:null;
     }
@@ -137,7 +137,7 @@ internal sealed class InputTest : AccessWindow {
     static string LabelFor(string id,int code) {
         return code<32 ? Button(id,code) : Loc.T("hat."+(code-32));
     }
-    static IEnumerable<int> ChangedCodes(int[] before,int[] now) {
+    internal static IEnumerable<int> ChangedCodes(int[] before,int[] now) {
         int down=now[8] & ~before[8];
         for(int bit=0;bit<32;bit++)
             if((down & (1<<bit))!=0) yield return bit;

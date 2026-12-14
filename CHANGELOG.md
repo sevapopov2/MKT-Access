@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+- Added an accessible keyboard and gamepad binding editor for both players with conflict warnings, backups and restore.
+- Added JSON import and export for bindings without graphics settings.
+
 - Added a [contributor guide](docs/CONTRIBUTING.md) and [controller profile guide](docs/controllers.md).
 - Starting the launcher or speech test again brings the existing window to the foreground.
 - Added a viewer for both players’ bindings that compares changes in controls.cfg.

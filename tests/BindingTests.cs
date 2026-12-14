@@ -3,6 +3,66 @@ using System.IO;
 using System.Windows.Forms;
 
 class BindingTests {
+    static void CheckTransfer(byte[] source,byte[] destination) {
+        string dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
+        string first=Path.Combine(dir,"first.cfg"),second=Path.Combine(dir,"controls.cfg");
+        string json=Path.Combine(dir,"bindings.json");
+        try {
+            var duplicate=Bindings.WithKeyboardKey(SnowboyExample(source),1,11,2,Keys.W);
+            duplicate=Bindings.WithBinding(duplicate,0,6,1,3,0);
+            File.WriteAllBytes(first,duplicate);
+            File.WriteAllBytes(second,destination);
+            File.WriteAllBytes(json,Bindings.Export(File.ReadAllBytes(first)));
+            var pending=Bindings.WithKeyboardKey(destination,0,2,0,Keys.A);
+            var imported=Bindings.Import(pending,File.ReadAllBytes(json));
+            var expected=Bindings.WithBinding(Bindings.WithKeyboardKey(SnowboyExample(destination),1,11,2,Keys.W),0,6,1,3,0);
+            if(!System.Linq.Enumerable.SequenceEqual(imported,expected)) throw new Exception("Transfer changed graphics");
+            foreach(string question in new[]{"confirmImport","confirmRestore"}) {
+                bool accepted=BindingViewer.ConfirmChanges(destination,pending,question,false,"",(message,warning)=>{
+                    if(warning || message!=Loc.T(question) || message.Contains("Ctrl+S") || !message.EndsWith("?"))
+                        throw new Exception("Unexpected confirmation: "+message);
+                    return DialogResult.Yes;
+                });
+                if(!accepted) throw new Exception("Confirmation rejected");
+            }
+            foreach(string question in new[]{"confirmImport","confirmRestore",null})
+            foreach(var answer in new[]{DialogResult.No,DialogResult.Yes}) {
+                bool asked=false;
+                bool apply=BindingViewer.ConfirmChanges(pending,imported,question,true,"",(message,warning)=>{
+                    asked=true;
+                    if(!warning || !message.EndsWith(Loc.T(question ?? "keepBindings")) ||
+                       message.IndexOf('?')!=message.Length-1 || message.Contains("Ctrl+S") ||
+                       message.Contains(Loc.T("pendingBindings"))!=(question!=null) ||
+                       !message.Contains("Игрок 1.") || !message.Contains("Игрок 2."))
+                        throw new Exception("Incomplete conflict warning");
+                    return answer;
+                });
+                if(!asked || apply!=(answer==DialogResult.Yes) ||
+                   !System.Linq.Enumerable.SequenceEqual(pending,Bindings.WithKeyboardKey(destination,0,2,0,Keys.A)) ||
+                   !System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(second),destination))
+                    throw new Exception("Conflict confirmation changed pending or saved bindings");
+            }
+            string backup=Bindings.Save(second,destination,imported);
+            var saved=File.ReadAllBytes(second);
+            var restored=Bindings.Restore(saved,File.ReadAllBytes(backup));
+            string undo=Bindings.Save(second,saved,restored);
+            if(!System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(undo),expected) ||
+               !System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(second),destination) ||
+               !System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(first),duplicate))
+                throw new Exception("Transfer or recovery failed");
+            Console.WriteLine("PASS: JSON file transfer, conflict No/Yes, save, restore and recovery backup");
+        } finally {
+            foreach(string file in Directory.GetFiles(dir)) File.Delete(file);
+            Directory.Delete(dir);
+        }
+    }
+
+    static byte[] SnowboyExample(byte[] source) {
+        var result=Bindings.WithKeyboardKey(source,0,0,0,Keys.W);
+        result=Bindings.WithKeyboardKey(result,0,1,1,Keys.Down);
+        return Bindings.WithKeyboardKey(result,1,11,2,Keys.Space);
+    }
+
     static void Main(string[] args) {
         string path=Path.GetTempFileName();
         try {
@@ -100,26 +160,71 @@ class BindingTests {
                 Console.WriteLine("PASS: reusable list preserves row identity and selection");
             }
             using(var viewer=new BindingViewer()) {
-                foreach(Control control in viewer.Panel.Controls) {
-                    if(control is Label) continue;
-                    var box=control as ComboBox;
-                    int before=box==null ? -1 : box.SelectedIndex;
-                    var list=control as AccessibleList;
-                    if(list!=null) {
-                        list.SetItems(Bindings.ForSlot(rows,0,0));
-                        list.Enabled=true;
-                        list.SelectIndex(5);
-                    }
-                    viewer.ActiveControl=control;
-                    foreach(var key in new[]{Keys.Left,Keys.Right}) {
-                        var msg=Message.Create(control.Handle,0x100,(IntPtr)key,IntPtr.Zero);
-                        if(!control.PreProcessMessage(ref msg) || viewer.ActiveControl!=control ||
-                           (box!=null && box.SelectedIndex!=before) ||
-                           (list!=null && list.AccessibilityObject.GetSelected()!=list.AccessibilityObject.GetChild(5)))
-                            throw new Exception("Horizontal navigation: "+control.GetType().Name);
-                    }
+                var peer=viewer.AccessibilityObject;
+                if(peer.Description!=Loc.T("gridHelp")) throw new Exception("Missing dialog description");
+                foreach(string title in new[]{"viewer","viewerDirty","viewer"}) {
+                    viewer.Text=Loc.T(title);
+                    if(peer.Role!=AccessibleRole.Dialog || peer.Name!=viewer.Text)
+                        throw new Exception("Bindings dialog role or title: "+peer.Role+" / "+peer.Name);
                 }
-                Console.WriteLine("PASS: horizontal arrows keep focus and selection in binding viewer");
+                if(viewer.CancelButton==null || !viewer.ShowInTaskbar)
+                    throw new Exception("Bindings dialog cancellation or visibility");
+                Console.WriteLine("PASS: bindings dialog role, dynamic title and cancellation button");
+            }
+            foreach(Keys key in new[]{Keys.W,Keys.Down,Keys.Space,Keys.Escape}) {
+                using(var capture=new KeyCapture()) {
+                    if(capture.AccessibilityObject.Role!=AccessibleRole.Dialog ||
+                       capture.ShowInTaskbar || capture.Text!="" || capture.Controls.Count!=1 ||
+                       capture.Controls[0].CanSelect ||
+                       capture.Controls[0].AccessibilityObject.Name!="Нажмите клавишу на клавиатуре или кнопку на геймпаде, Escape для отмены.")
+                        throw new Exception("Unexpected capture prompt");
+                    var repeat=Message.Create(capture.Handle,0x100,(IntPtr)Keys.Enter,(IntPtr)(1<<30));
+                    if(!capture.PreProcessMessage(ref repeat) || capture.DialogResult!=DialogResult.None)
+                        throw new Exception("Repeated Enter captured");
+                    var press=Message.Create(capture.Handle,0x100,(IntPtr)key,IntPtr.Zero);
+                    if(!capture.PreProcessMessage(ref press)) throw new Exception("Key not handled");
+                    if(key==Keys.Escape) {
+                        if(capture.DialogResult!=DialogResult.Cancel || capture.Result!=Keys.None)
+                            throw new Exception("Capture cancellation");
+                    } else if(capture.DialogResult!=DialogResult.OK || capture.Result!=key)
+                        throw new Exception("Capture failed: "+key);
+                }
+            }
+            Console.WriteLine("PASS: W, Down, Space, Escape and repeated Enter");
+            using(var grid=new BindingGrid()) {
+                string[] names,values;
+                bool clearVisible=false;
+                grid.SelectionUpdated+=delegate { clearVisible=grid.CanClear; };
+                var empty=Bindings.Parse(File.ReadAllBytes(path),out names,out values);
+                grid.ShowPlayer(0,names,values,empty);
+                if(clearVisible || Loc.T("clearKey")!="Очистить назначение")
+                    throw new Exception("Unexpected clear button or shortcut");
+                var descriptions=Bindings.Parse(SnowboyExample(File.ReadAllBytes(path)),out names,out values);
+                for(int player=0;player<2;player++) {
+                    grid.ShowPlayer(player,names,values,descriptions);
+                    if(!clearVisible) throw new Exception("Missing clear button");
+                    int stops=0;
+                    for(int i=0;i<36;i++) {
+                        if(grid.Cell(i).TabStop) stops++;
+                        if(grid.Cell(i).AccessibilityObject.Name!=descriptions[player*36+i])
+                            throw new Exception("Grid name "+i);
+                        if(BindingGrid.Destination(i,Keys.Left)!=Math.Max(i-i%3,i-1) ||
+                           BindingGrid.Destination(i,Keys.Right)!=Math.Min(i-i%3+2,i+1) ||
+                           BindingGrid.Destination(i,Keys.Up)!=(i<3?i:i-3) ||
+                           BindingGrid.Destination(i,Keys.Down)!=(i>=33?i:i+3))
+                            throw new Exception("Grid focus "+i);
+                    }
+                    if(stops!=1) throw new Exception("Grid tab stops");
+                }
+                var last=grid.Cell(35);
+                if(last.Text!="Пробел") throw new Exception("Player two key");
+                descriptions=Bindings.Parse(File.ReadAllBytes(path),out names,out values);
+                grid.ShowPlayer(1,names,values,descriptions);
+                grid.ShowPlayer(0,names,values,descriptions);
+                if(clearVisible) throw new Exception("Clear button still shown");
+                if(last!=grid.Cell(35) || last.Text!="—" || !last.AccessibilityObject.Name.EndsWith("Не назначено"))
+                    throw new Exception("Cleared grid key");
+                Console.WriteLine("PASS: grid names, navigation, one tab stop and clear");
             }
             using(var list=new AccessibleList(Loc.T("bindings"),Bindings.ActionCount) { Enabled=false }) {
                 list.CreateControl();
@@ -157,6 +262,143 @@ class BindingTests {
             if(rows.Length!=72 || !rows[0].StartsWith("Action0,") || !rows[71].StartsWith("Action11,")) throw new Exception("Order");
             if(File.ReadAllText(path)!=sample.ToString()) throw new Exception("Config changed");
             if(!rows[36].EndsWith("Тип 7, код 0") || !rows[0].EndsWith("Не назначено")) throw new Exception("Zero code");
+            var utf8=System.Text.Encoding.UTF8;
+            string fixture="\uFEFF"+sample.ToString().Replace("Code = 0","Code = 0  ")+
+                "\n[Settings]\r\nBind_2_Code = 0\nHD_Mode = 1";
+            var source=utf8.GetBytes(fixture);
+            int[] dpad={1000,-1,1001,-1,1002,-1,1003,-1};
+            for(int i=0;i<8;i++) if(KeyCapture.ToPadCode(32+i)!=dpad[i]) throw new Exception("D-pad mapping");
+            var square=Bindings.WithBinding(source,0,7,1,3,KeyCapture.ToPadCode(0));
+            var cross=Bindings.WithBinding(square,0,6,1,3,KeyCapture.ToPadCode(1));
+            var padConfig=Bindings.WithBinding(cross,0,1,1,3,1002);
+            string[] padNames,padValues;
+            const string sony="054C:0CE6", generic="1234:5678";
+            if(KeyCapture.CommonProfile(new string[0])!="" ||
+               KeyCapture.CommonProfile(new[]{sony,generic})!="" ||
+               KeyCapture.CommonProfile(new[]{sony,sony})!=sony)
+                throw new Exception("Ambiguous gamepad profile");
+            Bindings.Parse(padConfig,out padNames,out padValues,KeyCapture.CommonProfile(new[]{generic}));
+            if(padValues[22]!="Геймпад, Кнопка 1" || padValues[19]!="Геймпад, Кнопка 2" ||
+               padValues[4]!="Геймпад, Крестовина вниз") throw new Exception("Generic gamepad labels");
+            string[] directions={"вверх","вправо","вниз","влево"};
+            for(int i=0;i<directions.Length;i++) {
+                var direction=Bindings.WithBinding(source,0,0,0,3,1000+i);
+                var labels=Bindings.Parse(direction,out padNames,out padValues);
+                if(padValues[0]!="Геймпад, Крестовина "+directions[i] || !labels[0].EndsWith(padValues[0]))
+                    throw new Exception("D-pad label "+i);
+            }
+            Bindings.Parse(padConfig,out padNames,out padValues,sony);
+            if(padValues[22]!="Геймпад, Квадрат" || padValues[19]!="Геймпад, Крест" ||
+               padValues[4]!="Геймпад, Крестовина вниз" ||
+               Bindings.NewConflicts(square,Bindings.WithBinding(square,0,1,0,3,0)).Length!=2 ||
+               !System.Linq.Enumerable.SequenceEqual(Bindings.Import(source,Bindings.Export(padConfig)),padConfig))
+                throw new Exception("DualSense labels, duplicate button zero or transfer");
+            Console.WriteLine("PASS: DualSense buttons, D-pad, duplicate zero and JSON");
+            var single=Bindings.WithKeyboardKey(source,0,0,0,Keys.W);
+            var pair=Bindings.WithKeyboardKey(single,1,11,2,Keys.W);
+            var clashes=Bindings.NewConflicts(single,pair);
+            if(clashes.Length!=2 || !clashes[0].Contains("Игрок 1. Action0, клавиша 1: W") ||
+               !clashes[1].Contains("Игрок 2. Action11, клавиша 3: W"))
+                throw new Exception("Conflict locations");
+            var samePlayer=Bindings.WithKeyboardKey(single,0,1,1,Keys.W);
+            var otherDevice=Bindings.WithBinding(single,1,0,0,7,(int)Keys.W);
+            if(Bindings.NewConflicts(single,samePlayer).Length!=2 ||
+               Bindings.NewConflicts(single,Bindings.Import(single,Bindings.Export(pair))).Length!=2 ||
+               Bindings.NewConflicts(single,Bindings.Restore(single,pair)).Length!=2 ||
+               Bindings.NewConflicts(pair,Bindings.WithKeyboardKey(pair,0,5,0,Keys.A)).Length!=0 ||
+               Bindings.NewConflicts(pair,single).Length!=0 || Bindings.NewConflicts(single,otherDevice).Length!=0 ||
+               Bindings.NewConflicts(pair,pair).Length!=0)
+                throw new Exception("Keyboard conflict detection");
+            Console.WriteLine("PASS: new conflicts across slots, players, import and restore");
+            var profile=Bindings.Export(SnowboyExample(source));
+            if(utf8.GetString(profile).Contains("[Settings]") || utf8.GetString(profile).Contains("HD_Mode"))
+                throw new Exception("Export contains graphics settings");
+            var destination=utf8.GetBytes(fixture.Replace("HD_Mode = 1","HD_Mode = 0"));
+            var expected=SnowboyExample(destination);
+            CheckTransfer(source,destination);
+            if(!System.Linq.Enumerable.SequenceEqual(Bindings.Import(destination,profile),expected))
+                throw new Exception("Import changed unrelated settings");
+            if(!System.Linq.Enumerable.SequenceEqual(Bindings.Restore(destination,SnowboyExample(source)),expected))
+                throw new Exception("Restore changed unrelated settings");
+            try { Bindings.Import(destination,source); throw new Exception("CFG accepted as JSON"); }
+            catch(InvalidDataException) {}
+            string json=utf8.GetString(profile);
+            if(json.Contains("_comment")) throw new Exception("Unexpected comment in JSON");
+            if(!json.Contains("\"Player1\"") || !json.Contains("\"Up\": \"W\"") ||
+               !json.Contains("\"Down\": \", Down\"") || !json.Contains("\"Player2\"") ||
+               !json.Contains("\"Run\": \", , Space\"") || !json.Contains("\"Up\": \"7:0\""))
+                throw new Exception("JSON key names or empty slots");
+            Loc.Select("en-US");
+            if(utf8.GetString(Bindings.Export(SnowboyExample(source)))!=json)
+                throw new Exception("Localized profile");
+            Loc.Select("ru-RU");
+            var legacyIni=utf8.GetBytes("\uFEFF; notes\n[player1]\nUp = w, Up ; test\n# comment\n[Player2]\nRun=\n");
+            var partial=Bindings.WithKeyboardKey(expected,0,0,1,Keys.Up);
+            partial=Bindings.WithBinding(partial,1,11,2,0,0);
+            try { Bindings.Import(expected,legacyIni); throw new Exception("INI accepted as JSON"); }
+            catch(InvalidDataException) {}
+            var editedJson=utf8.GetBytes("\uFEFF{\"Player1\":{\"Up\":\"W, Up\"},\"Player2\":{\"Run\":\"\"}}");
+            if(!System.Linq.Enumerable.SequenceEqual(Bindings.Import(expected,editedJson),partial))
+                throw new Exception("JSON partial update and clearing");
+            var raw=Bindings.WithBinding(destination,1,0,0,9,-45);
+            raw=Bindings.WithKeyboardKey(raw,0,0,1,Keys.D2);
+            raw=Bindings.WithKeyboardKey(raw,0,0,2,Keys.Enter);
+            if(!System.Linq.Enumerable.SequenceEqual(Bindings.Import(destination,Bindings.Export(raw)),raw))
+                throw new Exception("JSON raw codes and keyboard round trip");
+            foreach(string broken in new[]{"",json.Replace("\"Up\"","\"Other\""),json.Replace("Space","WrongKey"),
+                "{}", "{", "{\"Player1\":{\"Up\":null}}", "{\"Player1\":{\"Up\":\"A,B,C,D\"}}",
+                "[Player1]\nUp=W\nUp=S","[Player2]\nRun=A,B,C,D","[Player3]\nUp=W",
+                utf8.GetString(source).Replace("Action0","Other")}) {
+                try { Bindings.Import(destination,utf8.GetBytes(broken)); throw new Exception("Bad profile accepted"); }
+                catch(InvalidDataException) {}
+            }
+            if(Loc.T("viewer")!="Назначения — MKT-Access" ||
+               Loc.T("viewerDirty")!="Назначения не сохранены — MKT-Access" ||
+               Loc.T("importBindings")!="Импортировать назначения")
+                throw new Exception("Editor localization");
+            Console.WriteLine("PASS: profile transfer, both players, graphics preserved, invalid profiles rejected");
+            var keyboardRows=Bindings.Parse(SnowboyExample(source));
+            if(!keyboardRows[0].EndsWith(": W") || !keyboardRows[4].EndsWith(": Стрелка вниз") ||
+               !keyboardRows[71].EndsWith(": Пробел") || Bindings.Compare(rows,keyboardRows).Count!=3)
+                throw new Exception("Snowboy keyboard names");
+            if(!Bindings.Parse(Bindings.WithBinding(source,0,0,0,1,999))[0].EndsWith("Тип 1, код 999"))
+                throw new Exception("Unknown keyboard code");
+            if(args.Length==2) {
+                if(!System.Linq.Enumerable.SequenceEqual(SnowboyExample(File.ReadAllBytes(args[0])),File.ReadAllBytes(args[1])))
+                    throw new Exception("Snowboy file mismatch");
+                Console.WriteLine("PASS: byte-for-byte match with Snowboy W, Down, Space");
+            }
+            for(int i=0;i<72;i++) {
+                int player=i/36, action=i/3%12, slot=i%3;
+                var edited=Bindings.WithBinding(source,player,action,slot,13,456);
+                var next=Bindings.Parse(edited);
+                if(Bindings.Compare(rows,next).Count!=1 || !next[i].EndsWith("Тип 13, код 456"))
+                    throw new Exception("Wrong binding "+i);
+                var restored=Bindings.WithBinding(edited,player,action,slot,i==36 ? 7 : 0,0);
+                if(utf8.GetString(restored)!=fixture || utf8.GetString(source)!=fixture)
+                    throw new Exception("Formatting changed "+i);
+            }
+            Console.WriteLine("PASS: isolated edits and exact restoration for all 72 slots");
+            var baseline=File.ReadAllBytes(path);
+            var editedFile=SnowboyExample(baseline);
+            string saved=Bindings.Save(path,baseline,editedFile);
+            try {
+                if(!System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(saved),baseline) ||
+                   !System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(path),editedFile))
+                    throw new Exception("Incorrect save or backup");
+                try { Bindings.Save(path,baseline,baseline); throw new Exception("Stale save"); }
+                catch(IOException) {}
+                var backup=File.ReadAllBytes(saved);
+                var settings="\r\n[Settings]\r\nHD_Mode = 1\r\nFPS_Mode = 1\r\n";
+                var currentConfig=utf8.GetBytes(utf8.GetString(editedFile)+settings);
+                if(utf8.GetString(Bindings.Restore(currentConfig,backup))!=utf8.GetString(baseline)+settings)
+                    throw new Exception("Restoring bindings changed current settings");
+                string undo=Bindings.Save(path,editedFile,Bindings.Restore(editedFile,backup));
+                File.Delete(undo);
+                if(!System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(path),baseline))
+                    throw new Exception("Restore failed");
+            } finally { File.Delete(saved); }
+            Console.WriteLine("PASS: save, backup, stale change rejection and restore");
             string copy=path+".cfg";
             Bindings.Backup(path,copy);
             try {
@@ -175,6 +417,10 @@ class BindingTests {
             try {Bindings.Read(path);throw new Exception("Invalid data accepted");} catch(InvalidDataException) {}
             if(args.Length>0) {
                 string original=File.ReadAllText(args[0]);
+                var bytes=File.ReadAllBytes(args[0]);
+                var preview=Bindings.WithBinding(bytes,1,11,2,13,456);
+                if(Bindings.Compare(Bindings.Parse(bytes),Bindings.Parse(preview)).Count>1)
+                    throw new Exception("Unrelated config changes");
                 if(Bindings.Read(args[0]).Length!=72 || File.ReadAllText(args[0])!=original)
                     throw new Exception("External config");
             }

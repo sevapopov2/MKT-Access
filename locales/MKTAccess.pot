@@ -42,10 +42,6 @@ msgctxt "bindings"
 msgid "Bindings"
 msgstr ""
 
-msgctxt "viewer"
-msgid "Snowboy bindings \u2014 read only"
-msgstr ""
-
 msgctxt "player1"
 msgid "Player 1 (main)"
 msgstr ""
@@ -73,11 +69,6 @@ msgstr ""
 #, csharp-format
 msgctxt "difference"
 msgid "Player {0}. {1} \u2192 {2}"
-msgstr ""
-
-#, csharp-format
-msgctxt "viewerPath"
-msgid "Bindings \u2014 read only \u2014 {0}"
 msgstr ""
 
 msgctxt "changes"
@@ -125,7 +116,7 @@ msgid "Test Prism speech output"
 msgstr ""
 
 msgctxt "view"
-msgid "View bindings"
+msgid "Edit bindings"
 msgstr ""
 
 msgctxt "devices"
@@ -526,4 +517,133 @@ msgstr ""
 #, csharp-format
 msgctxt "bindingPosition"
 msgid "{0} {1} of {2}"
+msgstr ""
+
+msgctxt "capture"
+msgid "Press a key on the keyboard or a button on the gamepad. Press Escape to cancel."
+msgstr ""
+
+msgctxt "discard"
+msgid "Discard unsaved changes?"
+msgstr ""
+
+msgctxt "pending"
+msgid "Not saved yet"
+msgstr ""
+
+#, csharp-format
+msgctxt "saved"
+msgid "Saved. Previous file backed up to {0}"
+msgstr ""
+
+msgctxt "saveFailed"
+msgid "Could not save settings"
+msgstr ""
+
+msgctxt "assign"
+msgid "Assign a keyboard key (Enter)"
+msgstr ""
+
+msgctxt "clearKey"
+msgid "Clear binding"
+msgstr ""
+
+msgctxt "saveKeys"
+msgid "Save with backup (Ctrl+S)"
+msgstr ""
+
+msgctxt "undoKeys"
+msgid "Discard changes"
+msgstr ""
+
+msgctxt "gridHelp"
+msgid "Arrows move. Enter assigns a key. Delete clears it."
+msgstr ""
+
+msgctxt "saveGrid"
+msgid "Save"
+msgstr ""
+
+msgctxt "cancelGrid"
+msgid "Cancel"
+msgstr ""
+
+msgctxt "gridTools"
+msgid "More…"
+msgstr ""
+
+msgctxt "viewer"
+msgid "Bindings — MKT-Access"
+msgstr ""
+
+msgctxt "viewerDirty"
+msgid "Unsaved bindings — MKT-Access"
+msgstr ""
+
+msgctxt "restore"
+msgid "Restore from backup"
+msgstr ""
+
+msgctxt "externalChange"
+msgid "The game settings changed on disk. Export your edits and reopen the editor."
+msgstr ""
+
+msgctxt "importBindings"
+msgid "Import bindings"
+msgstr ""
+
+msgctxt "exportBindings"
+msgid "Export bindings"
+msgstr ""
+
+msgctxt "profileFilter"
+msgid "Control bindings"
+msgstr ""
+
+msgctxt "profileExtension"
+msgid "Choose a .json file."
+msgstr ""
+
+#, csharp-format
+msgctxt "exportDone"
+msgid "Bindings exported to {0}"
+msgstr ""
+
+#, csharp-format
+msgctxt "actionMismatch"
+msgid "Unexpected action in {0}"
+msgstr ""
+
+msgctxt "confirmImport"
+msgid "Import bindings from this file?"
+msgstr ""
+
+msgctxt "confirmRestore"
+msgid "Restore bindings from the backup?"
+msgstr ""
+
+msgctxt "pendingBindings"
+msgid "Unsaved changes may be lost."
+msgstr ""
+
+#, csharp-format
+msgctxt "profileError"
+msgid "Invalid binding or file format ({0})."
+msgstr ""
+
+msgctxt "conflictTitle"
+msgid "Key or button already assigned"
+msgstr ""
+
+#, csharp-format
+msgctxt "conflictSlot"
+msgid "Player {0}. {1}"
+msgstr ""
+
+msgctxt "conflictWarning"
+msgid "One press may trigger several actions."
+msgstr ""
+
+msgctxt "keepBindings"
+msgid "Keep these bindings?"
 msgstr ""

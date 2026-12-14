@@ -4,9 +4,9 @@
 
 ## 1. Control settings
 
-- [ ] Compare copies of controls.cfg before and after changing one key in Snowboy.
+- [x] Compare copies of controls.cfg before and after changing one key in Snowboy.
 - [ ] Verify how the game saves and loads bindings for both players.
-- [ ] Build a keyboard-accessible editor with backup and restore.
+- [x] Build a keyboard-accessible editor with backup and restore.
 - [ ] Use a screen reader to select an action, bind a key and test it in the game.
 
 ## 2. Launcher and menus
@@ -14,6 +14,7 @@
 - [x] Inspect the [Snowboy startup window](launcher-accessibility.md) with UI Automation and MSAA (notes in Russian).
 - [x] Start an offline game using the keyboard in Snowboy 1.0.2.
 - [ ] Announce the selected menu item and character.
+- [ ] Verify NVDA release notes and installation on the next Snowboy update.
 
 ## 3. Matches
 

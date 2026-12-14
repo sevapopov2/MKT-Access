@@ -37,3 +37,11 @@ See [Contributing](docs/CONTRIBUTING.md) for the project layout, tests and pull 
 Copyright © 2026 Vsevolod Popov. MKT Access is licensed under the [GNU General Public License](LICENSE), either version 3 or, at your option, any later version published by the Free Software Foundation (`GPL-3.0-or-later`). It comes without warranty.
 
 Prism is a separate dependency under [MPL 2.0](https://github.com/ethindp/prism/blob/v0.18.4/LICENSE). Third-party components retain their own licenses. This license does not grant rights to Mortal Kombat Trilogy or the Snowboy mod.
+
+## Controls
+
+In Edit bindings, select a player and press Tab. Use Up and Down to select an action and Left and Right to select one of three buttons. Click the button or press Enter, then press a keyboard key, a gamepad button or a cardinal direction on the D-pad. Escape cancels capture. The Clear binding button appears only for assigned slots. Press Delete or Tab to the Clear binding button and activate it. Focus returns to the cleared slot. Ctrl+S saves and backs up the previous file beside the original.
+
+Choose More → Export bindings to save both players’ current bindings to `bindings.json`. To transfer them, choose Import bindings, open the file and press Ctrl+S. Graphics settings stay unchanged.
+
+To restore bindings, choose More → Restore from backup, open a backup and review the bindings. Press Ctrl+S to save them. Graphics settings stay unchanged.

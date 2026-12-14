@@ -44,10 +44,6 @@ msgctxt "bindings"
 msgid "Bindings"
 msgstr "Назначения"
 
-msgctxt "viewer"
-msgid "Snowboy bindings \u2014 read only"
-msgstr "Назначения Snowboy — только чтение"
-
 msgctxt "player1"
 msgid "Player 1 (main)"
 msgstr "Игрок 1 (основной)"
@@ -76,11 +72,6 @@ msgstr "Настройки Snowboy"
 msgctxt "difference"
 msgid "Player {0}. {1} \u2192 {2}"
 msgstr "Игрок {0}. {1} → {2}"
-
-#, csharp-format
-msgctxt "viewerPath"
-msgid "Bindings \u2014 read only \u2014 {0}"
-msgstr "Назначения — только чтение — {0}"
 
 msgctxt "changes"
 msgid "Binding changes"
@@ -127,8 +118,8 @@ msgid "Test Prism speech output"
 msgstr "Проверить речевой вывод Prism"
 
 msgctxt "view"
-msgid "View bindings"
-msgstr "Просмотреть назначения"
+msgid "Edit bindings"
+msgstr "Изменить назначения"
 
 msgctxt "devices"
 msgid "Keyboard and gamepad"
@@ -529,3 +520,132 @@ msgstr "Клавиша {0}"
 msgctxt "bindingPosition"
 msgid "{0} {1} of {2}"
 msgstr "{0} {1} из {2}"
+
+msgctxt "capture"
+msgid "Press a key on the keyboard or a button on the gamepad. Press Escape to cancel."
+msgstr "Нажмите клавишу на клавиатуре или кнопку на геймпаде, Escape для отмены."
+
+msgctxt "discard"
+msgid "Discard unsaved changes?"
+msgstr "Отменить несохранённые изменения?"
+
+msgctxt "pending"
+msgid "Not saved yet"
+msgstr "Изменение ещё не сохранено"
+
+#, csharp-format
+msgctxt "saved"
+msgid "Saved. Previous file backed up to {0}"
+msgstr "Сохранено. Предыдущий файл скопирован в {0}"
+
+msgctxt "saveFailed"
+msgid "Could not save settings"
+msgstr "Не удалось сохранить настройки"
+
+msgctxt "assign"
+msgid "Assign a keyboard key (Enter)"
+msgstr "Назначить клавишу (Enter)"
+
+msgctxt "clearKey"
+msgid "Clear binding"
+msgstr "Очистить назначение"
+
+msgctxt "saveKeys"
+msgid "Save with backup (Ctrl+S)"
+msgstr "Сохранить с резервной копией (Ctrl+S)"
+
+msgctxt "undoKeys"
+msgid "Discard changes"
+msgstr "Отменить изменения"
+
+msgctxt "gridHelp"
+msgid "Arrows move. Enter assigns a key. Delete clears it."
+msgstr "Стрелки — выбор, Enter — назначить, Delete — очистить."
+
+msgctxt "saveGrid"
+msgid "Save"
+msgstr "Сохранить"
+
+msgctxt "cancelGrid"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "gridTools"
+msgid "More…"
+msgstr "Ещё…"
+
+msgctxt "viewer"
+msgid "Bindings — MKT-Access"
+msgstr "Назначения — MKT-Access"
+
+msgctxt "viewerDirty"
+msgid "Unsaved bindings — MKT-Access"
+msgstr "Назначения не сохранены — MKT-Access"
+
+msgctxt "restore"
+msgid "Restore from backup"
+msgstr "Восстановить из резервной копии"
+
+msgctxt "externalChange"
+msgid "The game settings changed on disk. Export your edits and reopen the editor."
+msgstr "Настройки игры изменились на диске. Экспортируйте свои назначения и заново откройте редактор."
+
+msgctxt "importBindings"
+msgid "Import bindings"
+msgstr "Импортировать назначения"
+
+msgctxt "exportBindings"
+msgid "Export bindings"
+msgstr "Экспортировать назначения"
+
+msgctxt "profileFilter"
+msgid "Control bindings"
+msgstr "Назначения"
+
+msgctxt "profileExtension"
+msgid "Choose a .json file."
+msgstr "Выберите файл с расширением .json."
+
+#, csharp-format
+msgctxt "exportDone"
+msgid "Bindings exported to {0}"
+msgstr "Назначения экспортированы в {0}"
+
+#, csharp-format
+msgctxt "actionMismatch"
+msgid "Unexpected action in {0}"
+msgstr "Действие не совпадает с игрой в разделе {0}"
+
+msgctxt "confirmImport"
+msgid "Import bindings from this file?"
+msgstr "Импортировать назначения из файла?"
+
+msgctxt "confirmRestore"
+msgid "Restore bindings from the backup?"
+msgstr "Восстановить назначения из резервной копии?"
+
+msgctxt "pendingBindings"
+msgid "Unsaved changes may be lost."
+msgstr "Несохранённые изменения могут быть потеряны."
+
+#, csharp-format
+msgctxt "profileError"
+msgid "Invalid binding or file format ({0})."
+msgstr "Ошибка в назначении или формате файла ({0})."
+
+msgctxt "conflictTitle"
+msgid "Key or button already assigned"
+msgstr "Клавиша или кнопка уже назначена"
+
+#, csharp-format
+msgctxt "conflictSlot"
+msgid "Player {0}. {1}"
+msgstr "Игрок {0}. {1}"
+
+msgctxt "conflictWarning"
+msgid "One press may trigger several actions."
+msgstr "Одно нажатие может вызвать несколько действий."
+
+msgctxt "keepBindings"
+msgid "Keep these bindings?"
+msgstr "Оставить эти назначения?"
