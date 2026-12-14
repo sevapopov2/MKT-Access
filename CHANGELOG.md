@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Offline launch now waits for Snowboy 1.0.2 to finish checking for updates, including when it cannot connect. This avoids a crash observed during the intro.
+
 - Added an accessible keyboard and gamepad binding editor for both players with conflict warnings, backups and restore.
 - Added JSON import and export for bindings without graphics settings.
 

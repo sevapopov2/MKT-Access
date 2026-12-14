@@ -63,7 +63,35 @@ class BindingTests {
         return Bindings.WithKeyboardKey(result,1,11,2,Keys.Space);
     }
 
+    static void CheckSnowboyReady() {
+        var gate=new SnowboyReady();
+        var a=new IntPtr(1);
+        var b=new IntPtr(2);
+        if(gate.Observe(a,true) || gate.Observe(a,true) || gate.Observe(a,false) ||
+           gate.Observe(a,true) || gate.Observe(b,true) || gate.Observe(b,true) ||
+           !gate.Observe(b,true)) throw new Exception("Unstable selector");
+        bool online=false,retry=false,busy=false,offline=false;
+        Func<int,int,System.Drawing.Color> sample=(x,y)=>{
+            if(busy && y==128 && x>200 && x<250) return System.Drawing.Color.Gold;
+            if(retry && (x>=324 && x<=380 || x>=386 && x<=484) && y==107)
+                return System.Drawing.Color.FromArgb(150,110,50);
+            if(y>=175 && y<=188 && (x<210?online:offline)) return System.Drawing.Color.White;
+            return System.Drawing.Color.Black;
+        };
+        if(SnowboyReady.Ready(sample)) throw new Exception("Blank selector");
+        offline=true;
+        if(SnowboyReady.Ready(sample)) throw new Exception("Offline alone");
+        retry=true;
+        if(!SnowboyReady.Ready(sample)) throw new Exception("No connection");
+        retry=false;
+        online=true;
+        if(!SnowboyReady.Ready(sample)) throw new Exception("Connected");
+        busy=true;
+        if(SnowboyReady.Ready(sample)) throw new Exception("Update check in progress");
+        Console.WriteLine("PASS: Snowboy selector readiness");
+    }
     static void Main(string[] args) {
+        CheckSnowboyReady();
         string path=Path.GetTempFileName();
         try {
             var profiles=ControllerProfiles.Current;

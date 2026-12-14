@@ -649,3 +649,11 @@ msgstr "Одно нажатие может вызвать несколько д�
 msgctxt "keepBindings"
 msgid "Keep these bindings?"
 msgstr "Оставить эти назначения?"
+
+msgctxt "waitingForSnowboy"
+msgid "Waiting for Snowboy to finish checking for updates"
+msgstr "Ожидание завершения проверки обновлений Snowboy"
+
+msgctxt "snowboyTimeout"
+msgid "Could not confirm that Snowboy finished checking for updates. Check its window and try again."
+msgstr "Не удалось подтвердить завершение проверки обновлений Snowboy. Проверьте окно игры и повторите попытку."

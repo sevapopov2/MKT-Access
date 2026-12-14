@@ -647,3 +647,11 @@ msgstr ""
 msgctxt "keepBindings"
 msgid "Keep these bindings?"
 msgstr ""
+
+msgctxt "waitingForSnowboy"
+msgid "Waiting for Snowboy to finish checking for updates"
+msgstr ""
+
+msgctxt "snowboyTimeout"
+msgid "Could not confirm that Snowboy finished checking for updates. Check its window and try again."
+msgstr ""

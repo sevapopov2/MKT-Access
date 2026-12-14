@@ -73,7 +73,7 @@ class AccessWindow : Form {
 
 class Launcher : AccessWindow {
     public Launcher() : base("MKT Access — Snowboy 1.0.2") {
-        Add(Loc.T("offline"), delegate { Open(378,185); }, Loc.T("offlineDetail"));
+        Add(Loc.T("offline"), delegate { Open(378,185,true); }, Loc.T("offlineDetail"));
         Add(Loc.T("online"), delegate { Open(140,185); }, Loc.T("onlineDetail"));
         Add(Loc.T("settings"), delegate { Open(130,256); }, Loc.T("settingsDetail"));
         Add(Loc.T("testSpeech"), delegate {
@@ -111,27 +111,42 @@ class Launcher : AccessWindow {
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int cmd);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint msg,int w, int l);
-    async void Open(int x,int y) {
+    async void Open(int x,int y,bool waitForCheck=false) {
+        string title=Text;
+        if(waitForCheck) Text=Loc.T("waitingForSnowboy");
         Enabled=false;
         try {
             string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Mortal Kombat Trilogy (Snowboy).lnk");
             const string game="mktrilw_snowboy";
-            if(Process.GetProcessesByName(game).Length==0) {
+            var running=Process.GetProcessesByName(game);
+            foreach(var proc in running) proc.Dispose();
+            if(running.Length==0) {
                 if(!File.Exists(path)) throw new Exception(Loc.T("shortcut",path));
-                Process.Start(path);
+                using(Process.Start(path)) {}
             }
-            for(int i=0;i<60;i++) {
+            var ready=new SnowboyReady();
+            IntPtr selector=IntPtr.Zero;
+            var timer=Stopwatch.StartNew();
+            while(timer.ElapsedMilliseconds<(selector!=IntPtr.Zero?60000:15000)) {
                 await System.Threading.Tasks.Task.Delay(250);
+                if(IsDisposed) return;
                 var procs=Process.GetProcessesByName(game);
-                if(procs.Length!=1) continue;
-                IntPtr h=procs[0].MainWindowHandle;
-                if(h==IntPtr.Zero || !IsWindowEnabled(h)) continue;
+                IntPtr h;
+                try { h=procs.Length==1?procs[0].MainWindowHandle:IntPtr.Zero; }
+                finally { foreach(var proc in procs) proc.Dispose(); }
+                // Closing Snowboy or manually entering the game cancels the pending click.
+                if(selector!=IntPtr.Zero && h!=selector) return;
+                if(h==IntPtr.Zero || !IsWindowEnabled(h)) { ready.Observe(h,false); continue; }
                 var name=new StringBuilder(128);
                 GetClassName(h,name,128);
                 if(name.ToString()!="MktLaunchSelectorWnd") continue;
-                if(IsIconic(h)){ShowWindow(h,9);continue;}
+                if(IsIconic(h)){ready.Observe(h,false);ShowWindow(h,9);continue;}
                 Rect r;
                 if(!GetClientRect(h,out r) || r.right<400 || Math.Abs(r.bottom*520.0/r.right-486)>3) continue;
+                if(waitForCheck) {
+                    selector=h;
+                    if(!ready.Observe(h,SnowboyReady.Read(h))) continue;
+                }
                 // Client-relative centres for the up-to-date layout only.
                 int point=(y*r.bottom/486 << 16) | (x*r.right/520);
                 SetForegroundWindow(h);
@@ -139,8 +154,8 @@ class Launcher : AccessWindow {
                     throw new Exception(Loc.T("clickFailed"));
                 return;
             }
-            throw new Exception(Loc.T("menuMissing"));
+            throw new Exception(Loc.T(selector!=IntPtr.Zero?"snowboyTimeout":"menuMissing"));
         } catch(Exception e) { MessageBox.Show(this,e.Message,Loc.T("launchError")); }
-        finally { Enabled=true; }
+        finally { if(!IsDisposed) { Text=title; Enabled=true; } }
     }
 }
