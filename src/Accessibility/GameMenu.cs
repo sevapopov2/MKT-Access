@@ -16,7 +16,35 @@ sealed class GameMenu : IDisposable {
     readonly Process game;
     readonly PrismReader reader=new PrismReader();
     Bitmap strip;
-    const int FighterBase=4;
+    const int FighterBase=4, TowerBase=FighterBase+40;
+
+    // The dragon spins, but the white name stays centered on its column.
+    static bool White(Color c) { return c.R>195 && c.G>195 && c.B>195; }
+
+    internal static int Tower(Func<int,int,Color> pixel) {
+        // Require white lettering across all three words of the heading.
+        foreach(int start in new[]{316,503,645}) {
+            int hits=0;
+            for(int x=start;x<start+112;x+=6)
+                for(int y=86;y<=110;y+=4)
+                    if(White(pixel(x,y))) hits++;
+            if(hits<15) return -1;
+        }
+        int choice=-1;
+        for(int i=0;i<4;i++) {
+            int center=181+260*i;
+            int left=0,right=0;
+            for(int dx=12;dx<=75;dx+=4)
+                for(int y=745;y<=767;y+=3) {
+                    if(White(pixel(center-dx,y))) left++;
+                    if(White(pixel(center+dx,y))) right++;
+                }
+            if(left<16 || right<16) continue;
+            if(choice>=0) return -1;
+            choice=i;
+        }
+        return choice;
+    }
     IntPtr activeWindow;
     int last=-1,missing;
     Task<string> reading;
@@ -80,6 +108,8 @@ sealed class GameMenu : IDisposable {
             Func<int,int,Color> pixel=(x,y)=>strip.GetPixel(x*w/1152,y*height/864-top);
             int mode=Detect(pixel);
             if(mode>=0) return mode;
+            int tower=Tower(pixel);
+            if(tower>=0) return TowerBase+tower;
             int cell=FighterGrid.Detect(pixel);
             if(cell>=0 && caption) mask=Arena.Caption(pixel);
             return cell<0?-1:FighterBase+cell;
@@ -103,7 +133,7 @@ sealed class GameMenu : IDisposable {
             reading=null;
             requested=false;
         }
-        if(index<FighterBase) buttons.Stop();
+        if(index<FighterBase || index>=TowerBase) buttons.Stop();
         else if(!buttons.Enabled) {
             create.Reset();
             buttons.Start();
@@ -113,7 +143,10 @@ sealed class GameMenu : IDisposable {
             if(++missing==10) menu.Leave();
         } else {
             missing=0;
-            if(index==last) {
+            if(index>=TowerBase) {
+                string key="tower"+(index-TowerBase);
+                menu.Observe("towers",Loc.T("towerSelect"),key,Loc.T(key));
+            } else if(index==last) {
                 if(index<FighterBase) menu.Observe("main",Loc.T("gameMain"),"mode"+index,
                     Loc.T("gamePosition",Loc.T("gameMode"+index),index+1,4));
                 else {

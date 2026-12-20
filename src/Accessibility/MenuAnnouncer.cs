@@ -14,7 +14,7 @@ sealed class MenuAnnouncer {
         if(String.IsNullOrEmpty(screenId) || String.IsNullOrEmpty(itemId) ||
            String.IsNullOrWhiteSpace(title) || String.IsNullOrWhiteSpace(label)) return;
         if(screen==screenId && item==itemId) return;
-        string line=screen==screenId || screenId=="fighters" ? label : Loc.T("menuLanding",title,label);
+        string line=screen==screenId || screenId=="fighters" || screenId=="towers" ? label : Loc.T("menuLanding",title,label);
         if(!speak(line)) return;
         screen=screenId;
         item=itemId;

@@ -118,6 +118,22 @@ class BindingTests {
             announcer.Observe("fighters","Выбор","b","Б");
             if(String.Join("|",spoken)!="А|Б|Арена. Яма|Арена. Яма|Не удалось распознать арену|Б")
                 throw new Exception("Arena speech: "+String.Join("|",spoken));
+            spoken.Clear();
+            for(int i=0;i<4;i++) {
+                int center=181+260*i;
+                int tower=GameMenu.Tower((x,y)=>((y>=84 && y<=112) ||
+                    (y>=744 && y<=768 && Math.Abs(x-center)<72)) ?
+                    System.Drawing.Color.White : System.Drawing.Color.Black);
+                if(tower!=i) throw new Exception("Tower column "+i);
+                for(int frame=0;frame<3;frame++)
+                    announcer.Observe("towers",Loc.T("towerSelect"),"tower"+i,Loc.T("tower"+i));
+                announcer.ReportArena("The Pit");
+            }
+            if(String.Join("|",spoken)!="Новичок|Воин|Мастер|Чемпион" ||
+               GameMenu.Tower((x,y)=>System.Drawing.Color.White)!=-1 ||
+               GameMenu.Tower((x,y)=>y<120 ? System.Drawing.Color.White : System.Drawing.Color.Black)!=-1)
+                throw new Exception("Tower selection and speech");
+            Console.WriteLine("PASS: tower columns, ambiguous frames and single announcements");
             if(CreateButton.Mask("054C:0CE6")!=256 || CreateButton.Mask("unknown")!=0)
                 throw new Exception("Create mapping");
             var button=new CreateButton();

@@ -686,6 +686,26 @@ msgctxt "gameMode3"
 msgid "Options"
 msgstr ""
 
+msgctxt "towerSelect"
+msgid "Choose your destiny"
+msgstr ""
+
+msgctxt "tower0"
+msgid "Novice"
+msgstr ""
+
+msgctxt "tower1"
+msgid "Warrior"
+msgstr ""
+
+msgctxt "tower2"
+msgid "Master"
+msgstr ""
+
+msgctxt "tower3"
+msgid "Champion"
+msgstr ""
+
 msgctxt "fighterSelect"
 msgid "Select fighter"
 msgstr ""
