@@ -650,6 +650,11 @@ msgctxt "keepBindings"
 msgid "Keep these bindings?"
 msgstr "Оставить эти назначения?"
 
+#, csharp-format
+msgctxt "menuLanding"
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
 msgctxt "waitingForSnowboy"
 msgid "Waiting for Snowboy to finish checking for updates"
 msgstr "Ожидание завершения проверки обновлений Snowboy"
@@ -657,3 +662,276 @@ msgstr "Ожидание завершения проверки обновлен�
 msgctxt "snowboyTimeout"
 msgid "Could not confirm that Snowboy finished checking for updates. Check its window and try again."
 msgstr "Не удалось подтвердить завершение проверки обновлений Snowboy. Проверьте окно игры и повторите попытку."
+
+msgctxt "gameMain"
+msgid "Main menu"
+msgstr "Главное меню"
+
+#, csharp-format
+msgctxt "gamePosition"
+msgid "{0} {1} of {2}"
+msgstr "{0} {1} из {2}"
+
+msgctxt "gameMode0"
+msgid "Mortal Kombat"
+msgstr "Мортал Комбат"
+
+msgctxt "gameMode1"
+msgid "2 on 2 Kombat"
+msgstr "Бой два на два"
+
+msgctxt "gameMode2"
+msgid "Practice Mode"
+msgstr "Тренировка"
+
+msgctxt "gameMode3"
+msgid "Options"
+msgstr "Настройки"
+
+msgctxt "fighterSelect"
+msgid "Select fighter"
+msgstr "Выбор персонажа"
+
+msgctxt "fighter.mystery"
+msgid "Question mark"
+msgstr "Знак вопроса"
+
+msgctxt "fighter.noob"
+msgid "Noob Saibot"
+msgstr "Нуб Сайбот"
+
+msgctxt "fighter.baraka"
+msgid "Baraka"
+msgstr "Барака"
+
+msgctxt "fighter.cyrax"
+msgid "Cyrax"
+msgstr "Сайракс"
+
+msgctxt "fighter.sonya"
+msgid "Sonya Blade"
+msgstr "Соня Блейд"
+
+msgctxt "fighter.raiden"
+msgid "Raiden"
+msgstr "Рейден"
+
+msgctxt "fighter.rain"
+msgid "Rain"
+msgstr "Рейн"
+
+msgctxt "fighter.shang"
+msgid "Shang Tsung"
+msgstr "Шан Цзун"
+
+msgctxt "fighter.kitana"
+msgid "Kitana"
+msgstr "Китана"
+
+msgctxt "fighter.kano"
+msgid "Kano"
+msgstr "Кано"
+
+msgctxt "fighter.scorpion"
+msgid "Scorpion"
+msgstr "Скорпион"
+
+msgctxt "fighter.johnny"
+msgid "Johnny Cage"
+msgstr "Джонни Кейдж"
+
+msgctxt "fighter.humanSmoke"
+msgid "Human Smoke"
+msgstr "Смоук человек"
+
+msgctxt "fighter.reptile"
+msgid "Reptile"
+msgstr "Рептилия"
+
+msgctxt "fighter.jax"
+msgid "Jax"
+msgstr "Джакс"
+
+msgctxt "fighter.mileena"
+msgid "Mileena"
+msgstr "Милина"
+
+msgctxt "fighter.sektor"
+msgid "Sektor"
+msgstr "Сектор"
+
+msgctxt "fighter.liu"
+msgid "Liu Kang"
+msgstr "Лю Кан"
+
+msgctxt "fighter.jade"
+msgid "Jade"
+msgstr "Джейд"
+
+msgctxt "fighter.sheeva"
+msgid "Sheeva"
+msgstr "Шива"
+
+msgctxt "fighter.kungLao"
+msgid "Kung Lao"
+msgstr "Кун Лао"
+
+msgctxt "fighter.smoke"
+msgid "Cyber Smoke"
+msgstr "Смоук киборг"
+
+msgctxt "fighter.nightwolf"
+msgid "Nightwolf"
+msgstr "Ночной Волк"
+
+msgctxt "fighter.sindel"
+msgid "Sindel"
+msgstr "Синдел"
+
+msgctxt "fighter.ermac"
+msgid "Ermac"
+msgstr "Ермак"
+
+msgctxt "fighter.subZero"
+msgid "Sub-Zero"
+msgstr "Саб-Зиро"
+
+msgctxt "fighter.stryker"
+msgid "Stryker"
+msgstr "Страйкер"
+
+msgctxt "fighter.kabal"
+msgid "Kabal"
+msgstr "Кабал"
+
+msgctxt "fighter.classicLao"
+msgid "Classic Kung Lao"
+msgstr "Классический Кун Лао"
+
+msgctxt "fighter.classicJax"
+msgid "Classic Jax"
+msgstr "Классический Джакс"
+
+msgctxt "arenaLabel"
+msgid "Arena. {0}"
+msgstr "Арена. {0}"
+
+msgctxt "arena.Subway"
+msgid "Subway"
+msgstr "Метро"
+
+msgctxt "arena.Street"
+msgid "Street"
+msgstr "Улица"
+
+msgctxt "arena.Jade's Desert"
+msgid "Jade's Desert"
+msgstr "Пустыня Джейд"
+
+msgctxt "arena.The Bank"
+msgid "The Bank"
+msgstr "Банк"
+
+msgctxt "arena.Soul Chamber"
+msgid "Soul Chamber"
+msgstr "Палата душ"
+
+msgctxt "arena.The Bridge"
+msgid "The Bridge"
+msgstr "Мост"
+
+msgctxt "arena.Kahn's Tower"
+msgid "Kahn's Tower"
+msgstr "Башня Кана"
+
+msgctxt "arena.Bell Tower"
+msgid "Bell Tower"
+msgstr "Колокольня"
+
+msgctxt "arena.Kombat Temple"
+msgid "Kombat Temple"
+msgstr "Храм битвы"
+
+msgctxt "arena.The Graveyard"
+msgid "The Graveyard"
+msgstr "Кладбище"
+
+msgctxt "arena.The Pit 3"
+msgid "The Pit 3"
+msgstr "Яма 3"
+
+msgctxt "arena.River Kombat"
+msgid "River Kombat"
+msgstr "Битва на реке"
+
+msgctxt "arena.Scorpion's Lair"
+msgid "Scorpion's Lair"
+msgstr "Логово Скорпиона"
+
+msgctxt "arena.Kahn's Kave"
+msgid "Kahn's Kave"
+msgstr "Пещера Кана"
+
+msgctxt "arena.Rooftop"
+msgid "Rooftop"
+msgstr "Крыша"
+
+msgctxt "arena.Scislac Busorez"
+msgid "Scislac Busorez"
+msgstr "Скислак Бусорез"
+
+msgctxt "arena.The Armory"
+msgid "The Armory"
+msgstr "Оружейная"
+
+msgctxt "arena.Kahn's Arena"
+msgid "Kahn's Arena"
+msgstr "Арена Кана"
+
+msgctxt "arena.Wasteland"
+msgid "Wasteland"
+msgstr "Пустошь"
+
+msgctxt "arena.Living Forest"
+msgid "Living Forest"
+msgstr "Живой лес"
+
+msgctxt "arena.The Portal"
+msgid "The Portal"
+msgstr "Портал"
+
+msgctxt "arena.Kombat Tomb"
+msgid "Kombat Tomb"
+msgstr "Гробница битвы"
+
+msgctxt "arena.The Tower"
+msgid "The Tower"
+msgstr "Башня"
+
+msgctxt "arena.The Dead Pool"
+msgid "The Dead Pool"
+msgstr "Мёртвый бассейн"
+
+msgctxt "arena.The Pit II"
+msgid "The Pit II"
+msgstr "Яма 2"
+
+msgctxt "arena.The Courtyard"
+msgid "The Courtyard"
+msgstr "Внутренний двор"
+
+msgctxt "arena.Goro's Lair"
+msgid "Goro's Lair"
+msgstr "Логово Горо"
+
+msgctxt "arena.The Pit"
+msgid "The Pit"
+msgstr "Яма"
+
+msgctxt "arena.Pit Bottom"
+msgid "Pit Bottom"
+msgstr "Дно ямы"
+
+msgctxt "arenaUnknown"
+msgid "Arena not recognized"
+msgstr "Не удалось распознать арену"

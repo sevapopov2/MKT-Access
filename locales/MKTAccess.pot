@@ -648,10 +648,288 @@ msgctxt "keepBindings"
 msgid "Keep these bindings?"
 msgstr ""
 
+#, csharp-format
+msgctxt "menuLanding"
+msgid "{0}. {1}"
+msgstr ""
+
 msgctxt "waitingForSnowboy"
 msgid "Waiting for Snowboy to finish checking for updates"
 msgstr ""
 
 msgctxt "snowboyTimeout"
 msgid "Could not confirm that Snowboy finished checking for updates. Check its window and try again."
+msgstr ""
+
+msgctxt "gameMain"
+msgid "Main menu"
+msgstr ""
+
+#, csharp-format
+msgctxt "gamePosition"
+msgid "{0} {1} of {2}"
+msgstr ""
+
+msgctxt "gameMode0"
+msgid "Mortal Kombat"
+msgstr ""
+
+msgctxt "gameMode1"
+msgid "2 on 2 Kombat"
+msgstr ""
+
+msgctxt "gameMode2"
+msgid "Practice Mode"
+msgstr ""
+
+msgctxt "gameMode3"
+msgid "Options"
+msgstr ""
+
+msgctxt "fighterSelect"
+msgid "Select fighter"
+msgstr ""
+
+msgctxt "fighter.mystery"
+msgid "Question mark"
+msgstr ""
+
+msgctxt "fighter.noob"
+msgid "Noob Saibot"
+msgstr ""
+
+msgctxt "fighter.baraka"
+msgid "Baraka"
+msgstr ""
+
+msgctxt "fighter.cyrax"
+msgid "Cyrax"
+msgstr ""
+
+msgctxt "fighter.sonya"
+msgid "Sonya Blade"
+msgstr ""
+
+msgctxt "fighter.raiden"
+msgid "Raiden"
+msgstr ""
+
+msgctxt "fighter.rain"
+msgid "Rain"
+msgstr ""
+
+msgctxt "fighter.shang"
+msgid "Shang Tsung"
+msgstr ""
+
+msgctxt "fighter.kitana"
+msgid "Kitana"
+msgstr ""
+
+msgctxt "fighter.kano"
+msgid "Kano"
+msgstr ""
+
+msgctxt "fighter.scorpion"
+msgid "Scorpion"
+msgstr ""
+
+msgctxt "fighter.johnny"
+msgid "Johnny Cage"
+msgstr ""
+
+msgctxt "fighter.humanSmoke"
+msgid "Human Smoke"
+msgstr ""
+
+msgctxt "fighter.reptile"
+msgid "Reptile"
+msgstr ""
+
+msgctxt "fighter.jax"
+msgid "Jax"
+msgstr ""
+
+msgctxt "fighter.mileena"
+msgid "Mileena"
+msgstr ""
+
+msgctxt "fighter.sektor"
+msgid "Sektor"
+msgstr ""
+
+msgctxt "fighter.liu"
+msgid "Liu Kang"
+msgstr ""
+
+msgctxt "fighter.jade"
+msgid "Jade"
+msgstr ""
+
+msgctxt "fighter.sheeva"
+msgid "Sheeva"
+msgstr ""
+
+msgctxt "fighter.kungLao"
+msgid "Kung Lao"
+msgstr ""
+
+msgctxt "fighter.smoke"
+msgid "Cyber Smoke"
+msgstr ""
+
+msgctxt "fighter.nightwolf"
+msgid "Nightwolf"
+msgstr ""
+
+msgctxt "fighter.sindel"
+msgid "Sindel"
+msgstr ""
+
+msgctxt "fighter.ermac"
+msgid "Ermac"
+msgstr ""
+
+msgctxt "fighter.subZero"
+msgid "Sub-Zero"
+msgstr ""
+
+msgctxt "fighter.stryker"
+msgid "Stryker"
+msgstr ""
+
+msgctxt "fighter.kabal"
+msgid "Kabal"
+msgstr ""
+
+msgctxt "fighter.classicLao"
+msgid "Classic Kung Lao"
+msgstr ""
+
+msgctxt "fighter.classicJax"
+msgid "Classic Jax"
+msgstr ""
+
+msgctxt "arenaLabel"
+msgid "Arena. {0}"
+msgstr ""
+
+msgctxt "arena.Subway"
+msgid "Subway"
+msgstr ""
+
+msgctxt "arena.Street"
+msgid "Street"
+msgstr ""
+
+msgctxt "arena.Jade's Desert"
+msgid "Jade's Desert"
+msgstr ""
+
+msgctxt "arena.The Bank"
+msgid "The Bank"
+msgstr ""
+
+msgctxt "arena.Soul Chamber"
+msgid "Soul Chamber"
+msgstr ""
+
+msgctxt "arena.The Bridge"
+msgid "The Bridge"
+msgstr ""
+
+msgctxt "arena.Kahn's Tower"
+msgid "Kahn's Tower"
+msgstr ""
+
+msgctxt "arena.Bell Tower"
+msgid "Bell Tower"
+msgstr ""
+
+msgctxt "arena.Kombat Temple"
+msgid "Kombat Temple"
+msgstr ""
+
+msgctxt "arena.The Graveyard"
+msgid "The Graveyard"
+msgstr ""
+
+msgctxt "arena.The Pit 3"
+msgid "The Pit 3"
+msgstr ""
+
+msgctxt "arena.River Kombat"
+msgid "River Kombat"
+msgstr ""
+
+msgctxt "arena.Scorpion's Lair"
+msgid "Scorpion's Lair"
+msgstr ""
+
+msgctxt "arena.Kahn's Kave"
+msgid "Kahn's Kave"
+msgstr ""
+
+msgctxt "arena.Rooftop"
+msgid "Rooftop"
+msgstr ""
+
+msgctxt "arena.Scislac Busorez"
+msgid "Scislac Busorez"
+msgstr ""
+
+msgctxt "arena.The Armory"
+msgid "The Armory"
+msgstr ""
+
+msgctxt "arena.Kahn's Arena"
+msgid "Kahn's Arena"
+msgstr ""
+
+msgctxt "arena.Wasteland"
+msgid "Wasteland"
+msgstr ""
+
+msgctxt "arena.Living Forest"
+msgid "Living Forest"
+msgstr ""
+
+msgctxt "arena.The Portal"
+msgid "The Portal"
+msgstr ""
+
+msgctxt "arena.Kombat Tomb"
+msgid "Kombat Tomb"
+msgstr ""
+
+msgctxt "arena.The Tower"
+msgid "The Tower"
+msgstr ""
+
+msgctxt "arena.The Dead Pool"
+msgid "The Dead Pool"
+msgstr ""
+
+msgctxt "arena.The Pit II"
+msgid "The Pit II"
+msgstr ""
+
+msgctxt "arena.The Courtyard"
+msgid "The Courtyard"
+msgstr ""
+
+msgctxt "arena.Goro's Lair"
+msgid "Goro's Lair"
+msgstr ""
+
+msgctxt "arena.The Pit"
+msgid "The Pit"
+msgstr ""
+
+msgctxt "arena.Pit Bottom"
+msgid "Pit Bottom"
+msgstr ""
+
+msgctxt "arenaUnknown"
+msgid "Arena not recognized"
 msgstr ""

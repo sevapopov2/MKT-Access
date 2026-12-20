@@ -18,6 +18,10 @@ Copy-Item $dll "$OutputDir/prism.dll"
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $options=@('/nologo','/reference:System.Web.Extensions.dll','/platform:x64',
     '/resource:locales\MKTAccess.pot,MKTAccess.pot','/recurse:src\*.cs')
+$metadata=Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\UnionMetadata\10.*\Windows.winmd" | Sort-Object FullName -Descending | Select-Object -First 1
+if(!$metadata){throw "Install the Windows 10 or 11 SDK to build with Windows OCR."}
+$options+='/reference:System.Runtime.dll,System.Runtime.WindowsRuntime.dll,System.Runtime.InteropServices.WindowsRuntime.dll'
+$options+="/reference:$($metadata.FullName)"
 & $compiler /target:winexe "/out:$OutputDir\MKTAccess.exe" @options
 if ($LASTEXITCODE){throw "Compilation failed"}
 if ($Test) {

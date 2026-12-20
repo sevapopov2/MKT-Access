@@ -63,6 +63,106 @@ class BindingTests {
         return Bindings.WithKeyboardKey(result,1,11,2,Keys.Space);
     }
 
+    static void CheckFighterGrid() {
+        int total=0;
+        for(int i=0;i<40;i++) {
+            int cx=137+126*(i%8),cy=134+141*(i/8);
+            int cell=FighterGrid.Detect((x,y)=>{
+                int dx=Math.Abs(x-cx),dy=Math.Abs(y-cy);
+                bool border=dx<=72 && dy<=77 && (dx>=58 || dy>=63);
+                return border?System.Drawing.Color.Lime:System.Drawing.Color.Black;
+            });
+            string id=FighterGrid.Name(i);
+            if(cell!=(id==null?-1:i)) throw new Exception("Fighter outline "+i);
+            if(id==null) continue;
+            total++;
+            if(Loc.Lookup("fighter."+id)==null) throw new Exception("Missing fighter "+id);
+        }
+        if(total!=30 || FighterGrid.Name(1)!="noob" || FighterGrid.Name(2)!="baraka" ||
+            FighterGrid.Detect((x,y)=>System.Drawing.Color.Lime)!=-1)
+            throw new Exception("Unexpected fighter grid");
+        Console.WriteLine("PASS: 30 fighter cells, empty spaces and ambiguous focus");
+    }
+    static void CheckMenuSpeech() {
+        CheckFighterGrid();
+        try {
+            Loc.Select("ru");
+            foreach(string name in Arena.Names) {
+                if(Arena.Match("KOMBAT ZONE: "+name)!=name ||
+                   Loc.Lookup("arena."+name)==null || Loc.T("arena."+name)==name)
+                    throw new Exception("Arena mapping: "+name);
+            }
+            if(Arena.Match("KOMBRT ZONE' THE PIT")!="The Pit" ||
+               Arena.Match("KOMBAT ZONE: THE PIT 11")!="The Pit II" ||
+               Arena.Match("KOMBAT ZONE: THE PIT 4")!=null ||
+               Arena.Match("THE PIT")!=null ||
+               Arena.Caption((x,y)=>System.Drawing.Color.Black)!=null)
+                throw new Exception("Arena caption recognition");
+            var strokes=Arena.Caption((x,y)=>y>=777 && y<806 &&
+                ((x>=350 && x<760) || (x>=780 && x<787) || (x>=790 && x<797))
+                ? System.Drawing.Color.Yellow : System.Drawing.Color.Black);
+            if(!Arena.HasRomanTwo(strokes)) throw new Exception("Missing II suffix");
+            for(int y=0;y<56;y++) for(int x=790;x<797;x++) strokes[y*960+x-96]=255;
+            if(Arena.HasRomanTwo(strokes)) throw new Exception("False II suffix");
+            var spoken=new System.Collections.Generic.List<string>();
+            var announcer=new MenuAnnouncer(s=>{spoken.Add(s);return true;});
+            announcer.ReportArena("The Tower");
+            announcer.Observe("fighters","Выбор","a","А");
+            announcer.Observe("fighters","Выбор","a","А");
+            announcer.Observe("fighters","Выбор","b","Б");
+            announcer.ReportArena("The Pit");
+            announcer.ReportArena("The Pit");
+            announcer.ReportArena(null);
+            announcer.Leave();
+            announcer.ReportArena("The Tower");
+            announcer.Observe("fighters","Выбор","b","Б");
+            if(String.Join("|",spoken)!="А|Б|Арена. Яма|Арена. Яма|Не удалось распознать арену|Б")
+                throw new Exception("Arena speech: "+String.Join("|",spoken));
+            if(CreateButton.Mask("054C:0CE6")!=256 || CreateButton.Mask("unknown")!=0)
+                throw new Exception("Create mapping");
+            var button=new CreateButton();
+            if(button.Update(true) || button.Update(false) || !button.Update(true) ||
+               button.Update(true) || button.Update(false) || !button.Update(true))
+                throw new Exception("Create edge");
+            Console.WriteLine("PASS: fighter names, Create requests, holds and re-entry");
+            if(Loc.T("gamePosition",Loc.T("gameMode2"),3,4)!="Тренировка 3 из 4")
+                throw new Exception("Russian menu position");
+            Loc.Select("en");
+            if(Loc.T("gamePosition",Loc.T("gameMode2"),3,4)!="Practice Mode 3 of 4")
+                throw new Exception("English menu position");
+        } finally { Loc.Select(System.Globalization.CultureInfo.CurrentUICulture.Name); }
+        for(int i=0;i<4;i++) {
+            int center=154+279*i;
+            int detected=GameMenu.Detect((x,y)=>{
+                int dx=Math.Abs(x-center),dy=Math.Abs(y-438);
+                bool border=dx<134 && dy<159 && (dx>107 || dy>132);
+                return border?System.Drawing.Color.Red:System.Drawing.Color.Black;
+            });
+            if(detected!=i) throw new Exception("Missed menu outline "+i);
+        }
+        if(GameMenu.Detect((x,y)=>System.Drawing.Color.Red)!=-1 ||
+           GameMenu.Detect((x,y)=>System.Drawing.Color.Black)!=-1)
+            throw new Exception("False menu detection");
+        var lines=new System.Collections.Generic.List<string>();
+        bool ready=false;
+        var menu=new MenuAnnouncer(line=>{
+            if(!ready) return false;
+            lines.Add(line);
+            return true;
+        });
+        menu.Observe("main","Menu","a","One");
+        ready=true;
+        menu.Observe("main","Menu","a","One");
+        menu.Observe("main","Menu",null,null);
+        menu.Observe("main","Menu","a","One");
+        menu.Observe("main","Menu","b","Two");
+        menu.Observe("sub","Sub","b","Two");
+        menu.Leave();
+        menu.Observe("sub","Sub","b","Two");
+        if(String.Join("|",lines)!="Menu. One|Two|Sub. Two|Sub. Two")
+            throw new Exception("Unexpected menu speech: "+String.Join("|",lines));
+        Console.WriteLine("PASS: game menu outlines, focus changes and re-entry");
+    }
     static void CheckSnowboyReady() {
         var gate=new SnowboyReady();
         var a=new IntPtr(1);
@@ -92,6 +192,7 @@ class BindingTests {
     }
     static void Main(string[] args) {
         CheckSnowboyReady();
+        CheckMenuSpeech();
         string path=Path.GetTempFileName();
         try {
             var profiles=ControllerProfiles.Current;

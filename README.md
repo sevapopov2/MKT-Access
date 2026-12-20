@@ -6,12 +6,12 @@ MKT-Access aims to make the Snowboy mod for Mortal Kombat Trilogy playable on Wi
 
 ## Project status
 
-The first Windows x64 prototype is available as source code. Offline launch and opening the original settings window were tested with Snowboy 1.0.2. Online play is untested. The original key editor and in-game menus still lack speech support.
+The first Windows x64 prototype is available as source code. Offline launch and opening the original settings window were tested with Snowboy 1.0.2. Online play is untested. MKT-Access announces the main menu and the first player's fighter selection in Snowboy 1.0.2 HD. On fighter selection, only the fighter name is spoken automatically. Press Create on DualSense to hear the arena. Arena announcements require English OCR in Windows. Unrecognized captions are skipped.
 
 ## Build and try the launcher
 
 1. Make sure your Windows desktop has a shortcut named `Mortal Kombat Trilogy (Snowboy).lnk`.
-2. Run `./build.ps1` from PowerShell in the repository root. The script uses the .NET Framework 4.x compiler and downloads [Prism 0.18.4](https://github.com/ethindp/prism/releases/tag/v0.18.4) on first build. It checks the archive and DLL hashes.
+2. Run `./build.ps1` from PowerShell in the repository root. Building requires the Windows 10 or 11 SDK for Windows.winmd. The script uses the .NET Framework 4.x compiler and downloads [Prism 0.18.4](https://github.com/ethindp/prism/releases/tag/v0.18.4) on first build. It checks the archive and DLL hashes.
 3. Open `bin/MKTAccess.exe`. The launcher follows the Windows display language and falls back to English. Press Enter on the first button (Offline) to start offline play. Use Tab and Shift+Tab to move between controls.
 4. To test speech without launching the game, choose the fourth button (Test Prism speech output). The test runs in a separate process.
 

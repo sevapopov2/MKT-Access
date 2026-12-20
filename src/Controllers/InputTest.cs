@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -83,35 +83,10 @@ internal sealed class InputTest : AccessWindow {
         if(historyLines.Count>=80) historyLines.Dequeue();
         historyLines.Enqueue(Loc.T("timestamp",clock.ElapsedMilliseconds,line));
     }
-    System.Diagnostics.Process reader;
-    System.IO.StreamWriter speech;
-    void SpeakRepeat(string line) {
-        try {
-            if(reader==null || reader.HasExited) {
-                CloseReader();
-                reader=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-                    Application.ExecutablePath,"--repeat-reader") {
-                    UseShellExecute=false,RedirectStandardInput=true,CreateNoWindow=true
-                });
-                speech=new System.IO.StreamWriter(reader.StandardInput.BaseStream,new System.Text.UTF8Encoding(false));
-                speech.AutoFlush=true;
-            }
-            speech.WriteLine(line);
-        } catch(Exception ex) {
-            Record("Prism: "+ex.Message);
-            CloseReader();
-        }
-    }
-    void CloseReader() {
-        if(speech!=null) {
-            try { speech.Dispose(); } catch(System.IO.IOException) {}
-            speech=null;
-        }
-        if(reader!=null) { reader.Dispose(); reader=null; }
-    }
+    readonly PrismReader reader=new PrismReader();
     void Report(string line,bool record=true) {
         if(record) Record(line);
-        if(log.ShowInput(line) && log.Focused) SpeakRepeat(line);
+        if(log.ShowInput(line) && log.Focused && !reader.Speak(line)) Record("Prism: "+reader.LastError);
     }
     void Detect() {
         announcements.Reset();
@@ -181,7 +156,7 @@ internal sealed class InputTest : AccessWindow {
         poll.Tick+=delegate { Scan(); };
         Load+=delegate {Detect();};
         Shown+=delegate {poll.Start();};
-        FormClosed+=delegate {poll.Dispose();CloseReader();};
+        FormClosed+=delegate {poll.Dispose();reader.Dispose();};
     }
     internal static string KeyName(Keys key) {
         switch(key & Keys.KeyCode) {

@@ -72,7 +72,20 @@ class AccessWindow : Form {
 }
 
 class Launcher : AccessWindow {
-    public Launcher() : base("MKT Access — Snowboy 1.0.2") {
+    GameMenu monitor;
+    void WatchGame(int pid) {
+        if(monitor!=null) monitor.Dispose();
+        try { monitor=new GameMenu(Process.GetProcessById(pid)); }
+        catch(ArgumentException) { monitor=null; }
+    }
+    public Launcher() : base("MKT Access — Snowboy") {
+        FormClosed+=delegate { if(monitor!=null) monitor.Dispose(); };
+        Shown+=delegate {
+            var games=Process.GetProcessesByName("mktrilw_snowboy");
+            try {
+                if(games.Length==1 && games[0].MainWindowTitle=="MK Trilogy") WatchGame(games[0].Id);
+            } finally { foreach(var game in games) game.Dispose(); }
+        };
         Add(Loc.T("offline"), delegate { Open(378,185,true); }, Loc.T("offlineDetail"));
         Add(Loc.T("online"), delegate { Open(140,185); }, Loc.T("onlineDetail"));
         Add(Loc.T("settings"), delegate { Open(130,256); }, Loc.T("settingsDetail"));
@@ -131,6 +144,7 @@ class Launcher : AccessWindow {
                 await System.Threading.Tasks.Task.Delay(250);
                 if(IsDisposed) return;
                 var procs=Process.GetProcessesByName(game);
+                int pid=procs.Length==1?procs[0].Id:0;
                 IntPtr h;
                 try { h=procs.Length==1?procs[0].MainWindowHandle:IntPtr.Zero; }
                 finally { foreach(var proc in procs) proc.Dispose(); }
@@ -152,6 +166,7 @@ class Launcher : AccessWindow {
                 SetForegroundWindow(h);
                 if(!PostMessage(h,0x201,1,point) || !PostMessage(h,0x202,0,point))
                     throw new Exception(Loc.T("clickFailed"));
+                if(waitForCheck) WatchGame(pid);
                 return;
             }
             throw new Exception(Loc.T(selector!=IntPtr.Zero?"snowboyTimeout":"menuMissing"));
