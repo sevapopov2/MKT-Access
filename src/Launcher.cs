@@ -11,6 +11,10 @@ static class Program {
     static int Main(string[] args) {
         Application.EnableVisualStyles();
         if(args.Length==1 && args[0]=="--repeat-reader") return Prism.Probe(false,true);
+        if(args.Length==1 && args[0]=="--update-demo") {
+            using(var demo=new UpdateProgress(IntPtr.Zero)) Application.Run(demo);
+            return 0;
+        }
         bool probe=args.Length!=0 && args[0]=="--probe";
         if(probe && args.Length>1) return Prism.Probe(true);
         using(var instance=new SingleInstance(probe?"SpeechTest":"Launcher")) {
@@ -72,8 +76,8 @@ class AccessWindow : Form {
 }
 
 class Launcher : AccessWindow {
-    public Launcher() : base("MKT Access — Snowboy 1.0.2") {
-        Add(Loc.T("offline"), delegate { Open(378,185,true); }, Loc.T("offlineDetail"));
+    public Launcher() : base("MKT Access — Snowboy") {
+        Add(Loc.T("offline"), delegate { Open(378,185); }, Loc.T("offlineDetail"));
         Add(Loc.T("online"), delegate { Open(140,185); }, Loc.T("onlineDetail"));
         Add(Loc.T("settings"), delegate { Open(130,256); }, Loc.T("settingsDetail"));
         Add(Loc.T("testSpeech"), delegate {
@@ -82,24 +86,51 @@ class Launcher : AccessWindow {
         Add(Loc.T("view"), delegate(object sender,EventArgs e) {
             using(var viewer=new BindingViewer()) {
                 if(!viewer.TryLoadBindings(this)) return;
-                // Keep a foreground window throughout both sides of the modal handoff.
-                viewer.Activated+=delegate { if(Visible) Hide(); };
-                viewer.FormClosed+=delegate {
-                    if(!IsDisposed && !Disposing && !Visible) Show();
-                };
-                try { viewer.ShowDialog(this); }
-                finally {
-                    if(!IsDisposed && !Disposing) {
-                        Show();
-                        Activate();
-                        ((Button)sender).Focus();
-                    }
-                }
+                ShowExclusive(viewer,(Button)sender);
             }
         }, Loc.T("devices"));
         Add(Loc.T("testInput"), delegate { OpenTest(); });
+        Add(Loc.T("checkUpdates"), delegate { Open(0,0); });
         Add(Loc.T("exit"), delegate { Close(); });
     }
+    DialogResult ShowExclusive(Form dialog,Control origin) {
+        // Keep a foreground window throughout both sides of the modal handoff.
+        dialog.Activated+=delegate { if(Visible) Hide(); };
+        dialog.FormClosed+=delegate {
+            if(!IsDisposed && !Disposing && !Visible) Show();
+        };
+        try { return dialog.ShowDialog(this); }
+        finally {
+            if(!IsDisposed && !Disposing) {
+                Show();
+                Activate();
+                if(origin!=null) origin.Focus();
+            }
+        }
+    }
+
+    DialogResult ShowUpdate(string notes,Control origin) {
+        using(var dialog=new UpdateDialog(notes)) {
+            // Keep the launcher hidden between the two modal dialogs.
+            dialog.Activated+=delegate { if(Visible) Hide(); };
+            try {
+                while(true) {
+                    var choice=dialog.ShowDialog(this);
+                    if(choice!=DialogResult.OK) return choice;
+                    using(var confirm=new UpdateConfirmation())
+                        if(confirm.ShowDialog(this)==DialogResult.Yes) return DialogResult.Yes;
+                    dialog.ActiveControl=dialog.InstallButton;
+                }
+            } finally {
+                if(!IsDisposed && !Disposing) {
+                    Show();
+                    Activate();
+                    if(origin!=null) origin.Focus();
+                }
+            }
+        }
+    }
+
     internal void OpenTest() {
         using(var test=new InputTest()) test.ShowDialog(this);
     }
@@ -111,9 +142,10 @@ class Launcher : AccessWindow {
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int cmd);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint msg,int w, int l);
-    async void Open(int x,int y,bool waitForCheck=false) {
+    async void Open(int x,int y) {
+        Control origin=ActiveControl;
         string title=Text;
-        if(waitForCheck) Text=Loc.T("waitingForSnowboy");
+        Text=Loc.T("waitingForSnowboy");
         Enabled=false;
         try {
             string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Mortal Kombat Trilogy (Snowboy).lnk");
@@ -125,6 +157,7 @@ class Launcher : AccessWindow {
                 using(Process.Start(path)) {}
             }
             var ready=new SnowboyReady();
+            var update=new SnowboyReady();
             IntPtr selector=IntPtr.Zero;
             var timer=Stopwatch.StartNew();
             while(timer.ElapsedMilliseconds<(selector!=IntPtr.Zero?60000:15000)) {
@@ -136,22 +169,62 @@ class Launcher : AccessWindow {
                 finally { foreach(var proc in procs) proc.Dispose(); }
                 // Closing Snowboy or manually entering the game cancels the pending click.
                 if(selector!=IntPtr.Zero && h!=selector) return;
-                if(h==IntPtr.Zero || !IsWindowEnabled(h)) { ready.Observe(h,false); continue; }
+                if(h==IntPtr.Zero || !IsWindowEnabled(h)) { ready.Observe(h,false); update.Observe(h,false); continue; }
                 var name=new StringBuilder(128);
                 GetClassName(h,name,128);
                 if(name.ToString()!="MktLaunchSelectorWnd") continue;
-                if(IsIconic(h)){ready.Observe(h,false);ShowWindow(h,9);continue;}
+                if(IsIconic(h)){ready.Observe(h,false);update.Observe(h,false);ShowWindow(h,9);continue;}
                 Rect r;
-                if(!GetClientRect(h,out r) || r.right<400 || Math.Abs(r.bottom*520.0/r.right-486)>3) continue;
-                if(waitForCheck) {
-                    selector=h;
-                    if(!ready.Observe(h,SnowboyReady.Read(h))) continue;
+                if(!GetClientRect(h,out r) || r.right<400) continue;
+                selector=h;
+                bool install=false;
+                string updateNotes=null;
+                int height=486;
+                if(SnowboyReady.UpdateSize(r.right,r.bottom)) {
+                    ready.Observe(h,false);
+                    using(var screen=SnowboyReady.UpdateScreen(h)) {
+                        if(!update.Observe(h,screen!=null)) continue;
+                        string notes=await UpdateDialog.Notes(screen);
+                        if(IsDisposed) return;
+                        Text=title;
+                        Enabled=true;
+                        Activate();
+                        DialogResult choice;
+                        updateNotes=notes;
+                        choice=ShowUpdate(notes,origin);
+                        if(choice==DialogResult.Ignore) { x=378; y=374; }
+                        else if(choice==DialogResult.Retry) { x=130; y=430; }
+                        else if(choice==DialogResult.Yes) { x=260; y=317; install=true; }
+                        else return;
+                    }
+                    // A modal choice can outlive the selector or its layout.
+                    var current=Process.GetProcessesByName(game);
+                    try {
+                        if(current.Length!=1 || current[0].MainWindowHandle!=h || !IsWindowEnabled(h) ||
+                           IsIconic(h) || !GetClientRect(h,out r) || !SnowboyReady.UpdateSize(r.right,r.bottom))
+                            throw new Exception(Loc.T("selectorChanged"));
+                    } finally { foreach(var p in current) p.Dispose(); }
+                    using(var check=SnowboyReady.UpdateScreen(h))
+                        if(check==null) throw new Exception(Loc.T("selectorChanged"));
+                    height=654;
+                } else {
+                    update.Observe(h,false);
+                    if(Math.Abs(r.bottom*520.0/r.right-486)>3) continue;
+                    bool connected;
+                    if(!ready.Observe(h,SnowboyReady.Read(h,out connected))) continue;
+                    if(x==0) {
+                        Enabled=true;
+                        MessageBox.Show(this,Loc.T(connected?"noUpdate":"checkUnavailable"),Loc.T("checkUpdates"));
+                        return;
+                    }
                 }
-                // Client-relative centres for the up-to-date layout only.
-                int point=(y*r.bottom/486 << 16) | (x*r.right/520);
-                SetForegroundWindow(h);
+                int point=(y*r.bottom/height << 16) | (x*r.right/520);
+                if(!install) SetForegroundWindow(h);
                 if(!PostMessage(h,0x201,1,point) || !PostMessage(h,0x202,0,point))
                     throw new Exception(Loc.T("clickFailed"));
+                if(install) {
+                    using(var progress=new UpdateProgress(h,updateNotes)) ShowExclusive(progress,origin);
+                }
                 return;
             }
             throw new Exception(Loc.T(selector!=IntPtr.Zero?"snowboyTimeout":"menuMissing"));

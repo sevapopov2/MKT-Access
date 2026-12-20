@@ -655,3 +655,123 @@ msgstr ""
 msgctxt "snowboyTimeout"
 msgid "Could not confirm that Snowboy finished checking for updates. Check its window and try again."
 msgstr ""
+
+msgctxt "checkUpdates"
+msgid "Check for game updates"
+msgstr ""
+
+msgctxt "updateAvailable"
+msgid "Game update available. Online play requires the update"
+msgstr ""
+
+msgctxt "updateNotes"
+msgid "Visible release notes, recognized from the screen"
+msgstr ""
+
+msgctxt "updateOffline"
+msgid "Play offline without updating"
+msgstr ""
+
+msgctxt "updateInstall"
+msgid "Download and install update…"
+msgstr ""
+
+msgctxt "updateCancel"
+msgid "Cancel"
+msgstr ""
+
+msgctxt "updateConfirm"
+msgid "Start downloading and installing the update in Snowboy?"
+msgstr ""
+
+msgctxt "updateUnreadable"
+msgid "Could not read the release notes. See Snowboy for details."
+msgstr ""
+
+msgctxt "selectorChanged"
+msgid "The Snowboy window changed. Please try again."
+msgstr ""
+
+msgctxt "noUpdate"
+msgid "Snowboy offers no update."
+msgstr ""
+
+msgctxt "checkUnavailable"
+msgid "Snowboy could not check for updates. Offline play is available."
+msgstr ""
+
+msgctxt "progressTitle"
+msgid "Game update"
+msgstr ""
+
+msgctxt "progressDemo"
+msgid "Update accessibility test"
+msgstr ""
+
+msgctxt "testProgress"
+msgid "Test progress announcements without installing"
+msgstr ""
+
+msgctxt "demoPrefix"
+msgid "Test."
+msgstr ""
+
+msgctxt "demoStart"
+msgid "No files will be downloaded. Press F1 for status."
+msgstr ""
+
+msgctxt "demoDone"
+msgid "Test finished. No files were changed."
+msgstr ""
+
+msgctxt "progressWait"
+msgid "Waiting for update status. Press F1 for details."
+msgstr ""
+
+msgctxt "progressUnknown"
+msgid "Status unavailable. Check the game launcher."
+msgstr ""
+
+msgctxt "progressFailed"
+msgid "Update error. Check the game launcher."
+msgstr ""
+
+msgctxt "progressDone"
+msgid "Update installed."
+msgstr ""
+
+msgctxt "downloading"
+msgid "Downloading."
+msgstr ""
+
+msgctxt "installing"
+msgid "Installing the update."
+msgstr ""
+
+msgctxt "noAmounts"
+msgid "Download size unavailable."
+msgstr ""
+
+msgctxt "estimatedAmounts"
+msgid "About {0} of {1} MB downloaded. About {2} MB remaining."
+msgstr ""
+
+msgctxt "progressAmounts"
+msgid "Downloaded {0} of {1} MB. Remaining {2} MB."
+msgstr ""
+
+msgctxt "readProgress"
+msgid "Report status (F1)"
+msgstr ""
+
+msgctxt "closeMonitor"
+msgid "Close monitor and let the game continue updating"
+msgstr ""
+
+msgctxt "updateNo"
+msgid "No"
+msgstr ""
+
+msgctxt "updateYes"
+msgid "Yes"
+msgstr ""

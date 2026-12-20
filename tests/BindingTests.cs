@@ -88,10 +88,95 @@ class BindingTests {
         if(!SnowboyReady.Ready(sample)) throw new Exception("Connected");
         busy=true;
         if(SnowboyReady.Ready(sample)) throw new Exception("Update check in progress");
-        Console.WriteLine("PASS: Snowboy selector readiness");
+        if(!SnowboyReady.UpdateSize(520,654) || !SnowboyReady.UpdateSize(780,981) ||
+           SnowboyReady.UpdateSize(520,486) || SnowboyReady.UpdateSize(0,0))
+            throw new Exception("Selector dimensions");
+        bool border=true,install=true;
+        Func<int,int,System.Drawing.Color> offer=(x,y)=>{
+            if(y==290 && border) return System.Drawing.Color.Gold;
+            if((install && y==310) || (offline && y==370)) return System.Drawing.Color.White;
+            return System.Drawing.Color.Black;
+        };
+        if(!SnowboyReady.UpdateLayout(offer)) throw new Exception("Missed update");
+        border=false;
+        if(SnowboyReady.UpdateLayout(offer)) throw new Exception("Missing border");
+        border=true; install=false;
+        if(SnowboyReady.UpdateLayout(offer)) throw new Exception("Missing install button");
+        install=true; offline=false;
+        if(SnowboyReady.UpdateLayout(offer)) throw new Exception("Missing offline button");
+        if(UpdateDialog.Clean("v1.o.2 v1.O.6")!="v1.0.2 v1.0.6") throw new Exception("Version OCR");
+        if(UpdateDialog.Clean("ЧТО НОВОГО: v1.o.2 v1.O.6",true)!="v1.0.2 v1.0.6" ||
+           UpdateDialog.Clean("Что нового: ",true)!="" ||
+           UpdateDialog.Clean("Ф Настройки управления: Shift, Ctd")!="Настройки управления: Shift, Ctrl" ||
+           UpdateDialog.Clean("Ф назначена")!="Ф назначена" ||
+           UpdateDialog.Clean("Файл настроек")!="Файл настроек" ||
+           UpdateDialog.Clean("Что нового: пример")!="Что нового: пример")
+            throw new Exception("Release notes heading or bullet");
+        if(UpdateDialog.Clean("v1.о.2 v1.О.7")!="v1.0.2 v1.0.7") throw new Exception("Cyrillic OCR zeros");
+        using(var source=new System.Drawing.Bitmap(520,654)) {
+            using(var g=System.Drawing.Graphics.FromImage(source)) g.Clear(System.Drawing.Color.White);
+            var data=UpdateDialog.NotesPixels(source,900,340);
+            if(data[20*900+20]!=0 || data[90*900+20]!=255 || data[90*900+70]!=0)
+                throw new Exception("Update OCR gutter");
+        }
+        using(var dialog=new UpdateDialog("Notes")) {
+            var notes=(TextBox)dialog.Panel.Controls[0];
+            var peer=dialog.AccessibilityObject;
+            if(peer.Role!=AccessibleRole.Dialog || peer.Name!=Loc.T("updateAvailable") ||
+               peer.Description!="\u200B" || dialog.ActiveControl!=notes ||
+               notes.AccessibleName!=Loc.T("updateNotes") || notes.SelectionStart!=0 ||
+               notes.SelectionLength!=0)
+                throw new Exception("Update dialog role, name or initial focus");
+            if(!notes.ReadOnly || !notes.Multiline || !notes.TabStop || notes.Text!="Notes" ||
+               dialog.AcceptButton!=null || dialog.CancelButton!=dialog.Panel.Controls[5])
+                throw new Exception("Update dialog keyboard defaults");
+            dialog.Show();
+            dialog.Enabled=false;
+            if(dialog.Panel.Visible || notes.Visible) throw new Exception("Disabled update notes exposed");
+            dialog.Enabled=true;
+            if(!notes.Visible || notes.Text!="Notes") throw new Exception("Lost update notes");
+            var installButton=(Button)dialog.Panel.Controls[4];
+            installButton.PerformClick();
+            if(dialog.DialogResult!=DialogResult.OK || installButton!=dialog.InstallButton)
+                throw new Exception("Installation must request confirmation");
+            dialog.Close();
+        }
+        using(var confirm=new UpdateConfirmation()) {
+            var peer=confirm.AccessibilityObject;
+            if(peer.Role!=AccessibleRole.Dialog || peer.Name!=Loc.T("updateConfirm") ||
+               confirm.ActiveControl.Text!=Loc.T("updateNo") ||
+               confirm.CancelButton!=confirm.ActiveControl || confirm.AcceptButton!=null)
+                throw new Exception("Confirmation role, question or focus");
+            confirm.Show();
+            ((Button)confirm.ActiveControl).PerformClick();
+            if(confirm.DialogResult!=DialogResult.Cancel) throw new Exception("Cancel confirmation");
+            confirm.Close();
+        }
+        Console.WriteLine("PASS: Snowboy selector readiness, update layout, version and dialog");
     }
     static void Main(string[] args) {
         CheckSnowboyReady();
+        const string header="v1.0.2 v1.0.7 2 файла • 24.5 МБ";
+        string target=UpdateStatus.Target(header);
+        if(target!="1.0.7" || UpdateStatus.PackageSize(header)!=24.5m ||
+           !UpdateStatus.Installed("✓ Версия 1.0.7 - Актуальна",target) ||
+           UpdateStatus.Installed("Версия 1.0.2 - Актуальна",target) ||
+           UpdateStatus.Installed("Версия 1.0.7 - Не актуальна",target) ||
+           UpdateStatus.Installed("Версия 1.0.7 - Актуальна",null) ||
+           UpdateStatus.Target("v1.0.2")!=null || UpdateStatus.PackageSize("")!=null)
+            throw new Exception("Updated selector and package metadata");
+        var progress=UpdateStatus.Parse("Загрузка обновления 12,25 МБ из 24,5 МБ");
+        if(progress==null || progress.Percent!=50 || progress.Done!=12.25m || progress.Total!=24.5m ||
+           UpdateStatus.Parse("Downloading 10 / 20 MB").Percent!=50 ||
+           UpdateStatus.Parse("Загрузка 100%").Phase!="downloading" ||
+           UpdateStatus.Parse("Скачано 90%").Done.HasValue ||
+           UpdateStatus.Parse("Установка обновления").Percent.HasValue ||
+           UpdateStatus.Parse("Загрузка 26 / 24 МБ").Done.HasValue ||
+           UpdateStatus.Parse("Ошибка установки").Phase!="progressFailed" ||
+           UpdateStatus.Parse("Обновление установлено").Phase!="progressDone" ||
+           UpdateStatus.Parse("Загрузить и установить (24,5 МБ)")!=null ||
+           UpdateStatus.Parse("")!=null) throw new Exception("Update status");
+        Console.WriteLine("PASS: amounts, percent, unknown status, installation and failure");
         string path=Path.GetTempFileName();
         try {
             var profiles=ControllerProfiles.Current;

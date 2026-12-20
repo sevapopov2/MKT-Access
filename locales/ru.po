@@ -652,8 +652,128 @@ msgstr "Оставить эти назначения?"
 
 msgctxt "waitingForSnowboy"
 msgid "Waiting for Snowboy to finish checking for updates"
-msgstr "Ожидание завершения проверки обновлений Snowboy"
+msgstr "Проверка обновления игры"
 
 msgctxt "snowboyTimeout"
 msgid "Could not confirm that Snowboy finished checking for updates. Check its window and try again."
-msgstr "Не удалось подтвердить завершение проверки обновлений Snowboy. Проверьте окно игры и повторите попытку."
+msgstr "Не удалось подтвердить завершение проверки обновления игры. Проверьте окно игры и повторите попытку."
+
+msgctxt "checkUpdates"
+msgid "Check for game updates"
+msgstr "Проверить обновление игры"
+
+msgctxt "updateAvailable"
+msgid "Game update available. Online play requires the update"
+msgstr "Доступно обновление игры. Оно необходимо для игры онлайн"
+
+msgctxt "updateNotes"
+msgid "Visible release notes, recognized from the screen"
+msgstr "Что нового"
+
+msgctxt "updateOffline"
+msgid "Play offline without updating"
+msgstr "Играть офлайн без обновления"
+
+msgctxt "updateInstall"
+msgid "Download and install update…"
+msgstr "Скачать и установить обновление…"
+
+msgctxt "updateCancel"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "updateConfirm"
+msgid "Start downloading and installing the update in Snowboy?"
+msgstr "Скачать и установить обновление игры?"
+
+msgctxt "updateUnreadable"
+msgid "Could not read the release notes. See Snowboy for details."
+msgstr "Не удалось прочитать описание изменений. Подробности в Snowboy."
+
+msgctxt "selectorChanged"
+msgid "The Snowboy window changed. Please try again."
+msgstr "Окно Snowboy изменилось. Повторите попытку."
+
+msgctxt "noUpdate"
+msgid "Snowboy offers no update."
+msgstr "Обновлений игры нет."
+
+msgctxt "checkUnavailable"
+msgid "Snowboy could not check for updates. Offline play is available."
+msgstr "Не удалось проверить обновление игры. Доступна игра офлайн."
+
+msgctxt "progressTitle"
+msgid "Game update"
+msgstr "Обновление игры"
+
+msgctxt "progressDemo"
+msgid "Update accessibility test"
+msgstr "Проверка озвучивания обновления"
+
+msgctxt "testProgress"
+msgid "Test progress announcements without installing"
+msgstr "Проверить озвучивание без установки"
+
+msgctxt "demoPrefix"
+msgid "Test."
+msgstr "Тест."
+
+msgctxt "demoStart"
+msgid "No files will be downloaded. Press F1 for status."
+msgstr "Файлы не скачиваются. Для проверки состояния нажмите F1."
+
+msgctxt "demoDone"
+msgid "Test finished. No files were changed."
+msgstr "Проверка завершена. Файлы игры не изменялись."
+
+msgctxt "progressWait"
+msgid "Waiting for update status. Press F1 for details."
+msgstr "Ожидание данных об обновлении. Нажмите F1, чтобы узнать состояние."
+
+msgctxt "progressUnknown"
+msgid "Status unavailable. Check the game launcher."
+msgstr "Состояние обновления неизвестно. Проверьте окно игры."
+
+msgctxt "progressFailed"
+msgid "Update error. Check the game launcher."
+msgstr "Ошибка обновления. Проверьте окно игры."
+
+msgctxt "progressDone"
+msgid "Update installed."
+msgstr "Обновление установлено."
+
+msgctxt "downloading"
+msgid "Downloading."
+msgstr "Загрузка."
+
+msgctxt "installing"
+msgid "Installing the update."
+msgstr "Установка обновления."
+
+msgctxt "noAmounts"
+msgid "Download size unavailable."
+msgstr "Объём загрузки неизвестен."
+
+msgctxt "estimatedAmounts"
+msgid "About {0} of {1} MB downloaded. About {2} MB remaining."
+msgstr "Примерно {0} из {1} МБ загружено. Осталось около {2} МБ."
+
+msgctxt "progressAmounts"
+msgid "Downloaded {0} of {1} MB. Remaining {2} MB."
+msgstr "Загружено {0} из {1} МБ. Осталось {2} МБ."
+
+msgctxt "readProgress"
+msgid "Report status (F1)"
+msgstr "Узнать состояние (F1)"
+
+msgctxt "closeMonitor"
+msgid "Close monitor and let the game continue updating"
+msgstr "Закрыть окно наблюдения без отмены обновления"
+
+msgctxt "updateNo"
+msgid "No"
+msgstr "Нет"
+
+msgctxt "updateYes"
+msgid "Yes"
+msgstr "Да"

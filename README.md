@@ -45,3 +45,13 @@ In Edit bindings, select a player and press Tab. Use Up and Down to select an ac
 Choose More → Export bindings to save both players’ current bindings to `bindings.json`. To transfer them, choose Import bindings, open the file and press Ctrl+S. Graphics settings stay unchanged.
 
 To restore bindings, choose More → Restore from backup, open a backup and review the bindings. Press Ctrl+S to save them. Graphics settings stay unchanged.
+
+## Game updates
+
+Choose “Check for game updates” to read the native launcher's current result. Restart Snowboy for a fresh check if needed. The update prompt also appears when opening the game or settings.
+
+Read the visible notes with the arrow keys. Tab to offline play, settings, installation or cancel. Escape closes the MKT-Access dialog. Installation requires a second confirmation that defaults to No. Snowboy handles the download and installation.
+
+Text recognition requires Windows SDK 10 or 11 at build time and Windows OCR for the Snowboy language at runtime. Recognition may contain errors. The dialog buttons remain available without OCR.
+
+Choose “Test progress announcements without installing” to try simulated data. Press F1 to repeat the status. Progress tones depend on screen reader settings. MKT-Access reads Snowboy messages using Windows OCR. When only the percentage and package size are available, downloaded and remaining amounts are estimates. Short installation steps may occur between checks. After Snowboy restarts, the launcher checks the current version against the expected version. If there is insufficient information, the status remains unknown. Closing the monitor does not cancel the update.
