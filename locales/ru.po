@@ -688,6 +688,14 @@ msgctxt "gameMode3"
 msgid "Options"
 msgstr "Настройки"
 
+msgctxt "pauseContinue"
+msgid "Continue"
+msgstr "Продолжить"
+
+msgctxt "pauseQuit"
+msgid "Quit"
+msgstr "Выйти"
+
 msgctxt "towerSelect"
 msgid "Choose your destiny"
 msgstr "Выбор башни"

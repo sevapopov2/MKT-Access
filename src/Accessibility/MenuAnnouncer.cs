@@ -20,6 +20,16 @@ sealed class MenuAnnouncer {
         item=itemId;
     }
 
+    internal bool InPauseMenu { get { return screen=="pauseMenu"; } }
+
+    internal void PauseChoice(int choice) {
+        string key=choice==0?"pauseContinue":"pauseQuit";
+        if(InPauseMenu && item==key) return;
+        if(!speak(Loc.T(key))) return;
+        screen="pauseMenu";
+        item=key;
+    }
+
     internal void ReportArena(string zone) {
         if(screen=="fighters")
             speak(zone==null ? Loc.T("arenaUnknown") : Loc.T("arenaLabel",Loc.T("arena."+zone)));

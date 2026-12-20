@@ -134,6 +134,21 @@ class BindingTests {
                GameMenu.Tower((x,y)=>y<120 ? System.Drawing.Color.White : System.Drawing.Color.Black)!=-1)
                 throw new Exception("Tower selection and speech");
             Console.WriteLine("PASS: tower columns, ambiguous frames and single announcements");
+            spoken.Clear();
+            for(int i=0;i<2;i++) {
+                int choice=GameMenu.PauseChoice((x,y)=>x%10<5 ? System.Drawing.Color.Black :
+                    ((y<470)==(i==0) ? System.Drawing.Color.Yellow : System.Drawing.Color.White));
+                if(choice!=i) throw new Exception("Pause menu selection");
+                announcer.PauseChoice(choice);
+                announcer.PauseChoice(choice);
+            }
+            announcer.Leave();
+            announcer.PauseChoice(0);
+            if(String.Join("|",spoken)!="Продолжить|Выйти|Продолжить" ||
+               GameMenu.PauseChoice((x,y)=>System.Drawing.Color.White)!=-1 ||
+               GameMenu.PauseChoice((x,y)=>y<470 ? System.Drawing.Color.Yellow : System.Drawing.Color.Black)!=-1)
+                throw new Exception("Pause menu speech and silent pause");
+            Console.WriteLine("PASS: Continue, Quit, silent pause and re-entry");
             if(CreateButton.Mask("054C:0CE6")!=256 || CreateButton.Mask("unknown")!=0)
                 throw new Exception("Create mapping");
             var button=new CreateButton();

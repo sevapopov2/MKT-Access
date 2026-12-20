@@ -11,7 +11,8 @@ sealed class GameMenu : IDisposable {
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rectangle bounds);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h,ref Point point);
     [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
-    readonly Timer timer=new Timer { Interval=100 };
+    const int NormalInterval=100, PauseInterval=20;
+    readonly Timer timer=new Timer { Interval=NormalInterval };
     readonly MenuAnnouncer menu;
     readonly Process game;
     readonly PrismReader reader=new PrismReader();
@@ -82,6 +83,29 @@ sealed class GameMenu : IDisposable {
     }
     static bool Red(Color c) { return c.R>145 && c.G<65 && c.B<65; }
 
+    const int PauseBase=TowerBase+4;
+
+    // Create opens Continue / Quit. Only the selected row is yellow.
+    static int RowColor(Func<int,int,Color> pixel,int center,int halfWidth) {
+        int yellow=0,white=0;
+        for(int x=574-halfWidth;x<=574+halfWidth;x+=5)
+            for(int y=center-18;y<=center+18;y+=5) {
+                Color c=pixel(x,y);
+                if(c.R>190 && c.G>180 && c.B<85) yellow++;
+                else if(White(c)) white++;
+            }
+        int min=halfWidth/2;
+        if(yellow>=min && white<min/3) return 1;
+        if(white>=min && yellow<min/3) return 0;
+        return -1;
+    }
+
+    internal static int PauseChoice(Func<int,int,Color> pixel) {
+        int bottom=RowColor(pixel,510,84);
+        if(bottom<0 || RowColor(pixel,422,178)!=1-bottom) return -1;
+        return bottom;
+    }
+
     internal int Read() { byte[] ignored; return Read(false,out ignored); }
 
     internal int Read(bool caption,out byte[] mask) {
@@ -103,13 +127,24 @@ sealed class GameMenu : IDisposable {
                 if(strip!=null) strip.Dispose();
                 strip=new Bitmap(w,rows);
             }
+            // While navigating Continue / Quit, copy just the two rows.
+            bool pauseOnly=last>=PauseBase;
+            var area=pauseOnly ? Rectangle.FromLTRB(390*w/1152,398*height/864-top,
+                760*w/1152,536*height/864-top) : new Rectangle(Point.Empty,strip.Size);
             using(var graphics=Graphics.FromImage(strip))
-                graphics.CopyFromScreen(origin.X+(bounds.Width-w)/2,origin.Y+(bounds.Height-height)/2+top,0,0,strip.Size);
+                graphics.CopyFromScreen(origin.X+(bounds.Width-w)/2+area.X,origin.Y+(bounds.Height-height)/2+top+area.Y,
+                    area.X,area.Y,area.Size);
             Func<int,int,Color> pixel=(x,y)=>strip.GetPixel(x*w/1152,y*height/864-top);
+            if(pauseOnly) {
+                int row=PauseChoice(pixel);
+                return row<0 ? -1 : PauseBase+row;
+            }
             int mode=Detect(pixel);
             if(mode>=0) return mode;
             int tower=Tower(pixel);
             if(tower>=0) return TowerBase+tower;
+            int choice=PauseChoice(pixel);
+            if(choice>=0) return PauseBase+choice;
             int cell=FighterGrid.Detect(pixel);
             if(cell>=0 && caption) mask=Arena.Caption(pixel);
             return cell<0?-1:FighterBase+cell;
@@ -129,6 +164,7 @@ sealed class GameMenu : IDisposable {
         try { index=Read(requested,out mask); }
         catch(System.ComponentModel.Win32Exception) { index=-1; mask=null; }
 
+        timer.Interval=index>=PauseBase ? PauseInterval : NormalInterval;
         if(index!=last) {
             reading=null;
             requested=false;
@@ -140,10 +176,12 @@ sealed class GameMenu : IDisposable {
         }
 
         if(index<0) {
-            if(++missing==10) menu.Leave();
+            if(++missing==10 || (missing==2 && last<0 && menu.InPauseMenu)) menu.Leave();
         } else {
             missing=0;
-            if(index>=TowerBase) {
+            if(index>=PauseBase) {
+                menu.PauseChoice(index-PauseBase);
+            } else if(index>=TowerBase) {
                 string key="tower"+(index-TowerBase);
                 menu.Observe("towers",Loc.T("towerSelect"),key,Loc.T(key));
             } else if(index==last) {
