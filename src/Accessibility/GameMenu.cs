@@ -86,10 +86,11 @@ sealed class GameMenu : IDisposable {
     const int PauseBase=TowerBase+4;
 
     // Create opens Continue / Quit. Only the selected row is yellow.
-    static int RowColor(Func<int,int,Color> pixel,int center,int halfWidth) {
+    static int RowColor(Func<int,int,Color> pixel,int center,int halfWidth,int gap=0) {
         int yellow=0,white=0;
         for(int x=574-halfWidth;x<=574+halfWidth;x+=5)
             for(int y=center-18;y<=center+18;y+=5) {
+                if(Math.Abs(x-574)<gap) continue;
                 Color c=pixel(x,y);
                 if(c.R>190 && c.G>180 && c.B<85) yellow++;
                 else if(White(c)) white++;
@@ -102,8 +103,11 @@ sealed class GameMenu : IDisposable {
 
     internal static int PauseChoice(Func<int,int,Color> pixel) {
         int bottom=RowColor(pixel,510,84);
-        if(bottom<0 || RowColor(pixel,422,178)!=1-bottom) return -1;
-        return bottom;
+        if(bottom<0) return -1;
+        // CONTINUE extends far beyond NO. Check its outer letters first.
+        if(RowColor(pixel,422,178,76)==1-bottom) return bottom;
+        if(RowColor(pixel,422,52)!=1-bottom || RowColor(pixel,510,62)!=bottom) return -1;
+        return 2+bottom; // NO / YES
     }
 
     internal int Read() { byte[] ignored; return Read(false,out ignored); }

@@ -20,13 +20,16 @@ sealed class MenuAnnouncer {
         item=itemId;
     }
 
-    internal bool InPauseMenu { get { return screen=="pauseMenu"; } }
+    internal bool InPauseMenu { get { return screen=="pauseMenu" || screen=="quitConfirm"; } }
 
     internal void PauseChoice(int choice) {
-        string key=choice==0?"pauseContinue":"pauseQuit";
+        bool confirm=choice>=2;
+        string key=confirm ? (choice==2?"quitNo":"quitYes") : (choice==0?"pauseContinue":"pauseQuit");
         if(InPauseMenu && item==key) return;
-        if(!speak(Loc.T(key))) return;
-        screen="pauseMenu";
+        string line=Loc.T(key);
+        if(confirm && screen!="quitConfirm") line=Loc.T("quitQuestion",line);
+        if(!speak(line)) return;
+        screen=confirm?"quitConfirm":"pauseMenu";
         item=key;
     }
 

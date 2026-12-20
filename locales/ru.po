@@ -688,6 +688,18 @@ msgctxt "gameMode3"
 msgid "Options"
 msgstr "Настройки"
 
+msgctxt "quitQuestion"
+msgid "Quit game? {0}"
+msgstr "Выйти из игры? {0}"
+
+msgctxt "quitNo"
+msgid "No"
+msgstr "Нет"
+
+msgctxt "quitYes"
+msgid "Yes"
+msgstr "Да"
+
 msgctxt "pauseContinue"
 msgid "Continue"
 msgstr "Продолжить"

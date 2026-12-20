@@ -149,6 +149,19 @@ class BindingTests {
                GameMenu.PauseChoice((x,y)=>y<470 ? System.Drawing.Color.Yellow : System.Drawing.Color.Black)!=-1)
                 throw new Exception("Pause menu speech and silent pause");
             Console.WriteLine("PASS: Continue, Quit, silent pause and re-entry");
+            spoken.Clear();
+            foreach(int row in new[]{0,0,1,0}) {
+                int choice=GameMenu.PauseChoice((x,y)=>Math.Abs(x-574)>(y<470?48:60) ?
+                    System.Drawing.Color.Black : ((y<470)==(row==0) ?
+                    System.Drawing.Color.Yellow : System.Drawing.Color.White));
+                if(choice!=row+2) throw new Exception("Quit confirmation selection");
+                announcer.PauseChoice(choice);
+            }
+            announcer.PauseChoice(1);
+            announcer.PauseChoice(2);
+            if(String.Join("|",spoken)!="Выйти из игры? Нет|Да|Нет|Выйти|Выйти из игры? Нет")
+                throw new Exception("Quit question and re-entry");
+            Console.WriteLine("PASS: quit question, No and Yes");
             if(CreateButton.Mask("054C:0CE6")!=256 || CreateButton.Mask("unknown")!=0)
                 throw new Exception("Create mapping");
             var button=new CreateButton();
