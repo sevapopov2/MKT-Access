@@ -236,11 +236,148 @@ class BindingTests {
         if(!SnowboyReady.Ready(sample)) throw new Exception("Connected");
         busy=true;
         if(SnowboyReady.Ready(sample)) throw new Exception("Update check in progress");
-        Console.WriteLine("PASS: Snowboy selector readiness");
+        if(!SnowboyReady.UpdateSize(520,654) || !SnowboyReady.UpdateSize(780,981) ||
+           SnowboyReady.UpdateSize(520,486) || SnowboyReady.UpdateSize(0,0))
+            throw new Exception("Selector dimensions");
+        bool border=true,install=true;
+        Func<int,int,System.Drawing.Color> offer=(x,y)=>{
+            if(y==290 && border) return System.Drawing.Color.Gold;
+            if((install && y==310) || (offline && y==370)) return System.Drawing.Color.White;
+            return System.Drawing.Color.Black;
+        };
+        if(!SnowboyReady.UpdateLayout(offer)) throw new Exception("Missed update");
+        border=false;
+        if(SnowboyReady.UpdateLayout(offer)) throw new Exception("Missing border");
+        border=true; install=false;
+        if(SnowboyReady.UpdateLayout(offer)) throw new Exception("Missing install button");
+        install=true; offline=false;
+        if(SnowboyReady.UpdateLayout(offer)) throw new Exception("Missing offline button");
+        if(UpdateDialog.Clean("v1.o.2 v1.O.6")!="v1.0.2 v1.0.6") throw new Exception("Version OCR");
+        if(UpdateDialog.Clean("ЧТО НОВОГО: v1.o.2 v1.O.6",true)!="v1.0.2 v1.0.6" ||
+           UpdateDialog.Clean("Что нового: ",true)!="" ||
+           UpdateDialog.Clean("Ф Настройки управления: Shift, Ctd")!="Настройки управления: Shift, Ctrl" ||
+           UpdateDialog.Clean("Ф назначена")!="Ф назначена" ||
+           UpdateDialog.Clean("Файл настроек")!="Файл настроек" ||
+           UpdateDialog.Clean("Что нового: пример")!="Что нового: пример")
+            throw new Exception("Release notes heading or bullet");
+        if(UpdateDialog.Clean("v1.о.2 v1.О.7")!="v1.0.2 v1.0.7") throw new Exception("Cyrillic OCR zeros");
+        using(var source=new System.Drawing.Bitmap(520,654)) {
+            using(var g=System.Drawing.Graphics.FromImage(source)) g.Clear(System.Drawing.Color.White);
+            var data=UpdateDialog.NotesPixels(source,900,340);
+            if(data[20*900+20]!=0 || data[90*900+20]!=255 || data[90*900+70]!=0)
+                throw new Exception("Update OCR gutter");
+        }
+        if(UpdateDialog.MergeName("Кипд [ао","Kung Lao")!="Kung Lao" ||
+           UpdateDialog.MergeName("Имя","Bad")!="Имя" ||
+           UpdateDialog.MergeName("МК2","Jax")!="МК2")
+            throw new Exception("Mixed language names");
+        using(var d=new UpdateDialog("Main","Other")) {
+            d.Show();
+            var field=(TextBox)d.Panel.Controls[0];
+            var toggle=(Button)d.Panel.Controls[1];
+            toggle.PerformClick();
+            if(d.ActiveControl!=field || field.Text!="Other" || !field.ReadOnly ||
+               d.DialogResult!=DialogResult.None) throw new Exception("Alternative notes");
+            toggle.PerformClick();
+            if(d.ActiveControl!=field || field.Text!="Main" || field.SelectionStart!=0)
+                throw new Exception("Return to notes");
+            d.Close();
+        }
+        using(var dialog=new UpdateDialog("Notes")) {
+            var notes=(TextBox)dialog.Panel.Controls[0];
+            var peer=dialog.AccessibilityObject;
+            if(peer.Role!=AccessibleRole.Dialog || peer.Name!=Loc.T("updateAvailable") ||
+               peer.Description!="\u200B" || dialog.ActiveControl!=notes ||
+               notes.AccessibleName!=Loc.T("updateNotes") || notes.SelectionStart!=0 ||
+               notes.SelectionLength!=0)
+                throw new Exception("Update dialog role, name or initial focus");
+            if(!notes.ReadOnly || !notes.Multiline || !notes.TabStop || notes.Text!="Notes" ||
+               dialog.AcceptButton!=null || dialog.CancelButton!=dialog.Panel.Controls[5])
+                throw new Exception("Update dialog keyboard defaults");
+            dialog.Show();
+            dialog.Enabled=false;
+            if(dialog.Panel.Visible || notes.Visible) throw new Exception("Disabled update notes exposed");
+            dialog.Enabled=true;
+            if(!notes.Visible || notes.Text!="Notes") throw new Exception("Lost update notes");
+            var installButton=(Button)dialog.Panel.Controls[4];
+            installButton.PerformClick();
+            if(dialog.DialogResult!=DialogResult.OK || installButton!=dialog.InstallButton)
+                throw new Exception("Installation must request confirmation");
+            dialog.Close();
+        }
+        using(var confirm=new UpdateConfirmation()) {
+            var peer=confirm.AccessibilityObject;
+            if(peer.Role!=AccessibleRole.Dialog || peer.Name!=Loc.T("updateConfirm") ||
+               confirm.ActiveControl.Text!=Loc.T("updateNo") ||
+               confirm.CancelButton!=confirm.ActiveControl || confirm.AcceptButton!=null)
+                throw new Exception("Confirmation role, question or focus");
+            confirm.Show();
+            ((Button)confirm.ActiveControl).PerformClick();
+            if(confirm.DialogResult!=DialogResult.Cancel) throw new Exception("Cancel confirmation");
+            confirm.Close();
+        }
+        Console.WriteLine("PASS: Snowboy selector readiness, update layout, version and dialog");
+    }
+    static void CheckProgressScan() {
+        var scan=new ProgressScan();
+        var pixels=new byte[ProgressScan.Width*60];
+        Action<int> draw=percent=>{
+            Array.Clear(pixels,0,pixels.Length);
+            for(int y=20;y<34;y++)
+                for(int x=120;x<920;x++)
+                    pixels[y*ProgressScan.Width+x]=(byte)(x<120+percent*8?15:210);
+        };
+        draw(20);
+        if(scan.Bar(pixels,0,60,null)!=null || scan.Bar(pixels,0,60,null)!=null)
+            throw new Exception("Static line mistaken for a moving bar");
+        draw(42);
+        if(scan.Bar(pixels,0,60,null)!=42 || scan.Bar(pixels,0,60,70)!=null)
+            throw new Exception("Moving bar or OCR disagreement");
+        draw(50);
+        if(scan.Bar(pixels,0,60,null)!=null) throw new Exception("Lost calibration");
+        draw(10);
+        if(scan.Bar(pixels,0,60,null)!=null) throw new Exception("Regressing progress");
+        draw(99);
+        if(scan.Bar(pixels,0,60,null)!=99) throw new Exception("Near-full progress");
+        draw(100);
+        if(scan.Bar(pixels,0,60,null)!=null) throw new Exception("Full bar is not completion");
+        using(var bmp=new System.Drawing.Bitmap(520,30)) {
+            bmp.SetPixel(11,4,System.Drawing.Color.FromArgb(80,170,240));
+            var gray=ProgressScan.Pixels(bmp,60);
+            if(gray[8*1040+22]!=85 || gray[9*1040+23]!=85 || gray[0]!=255)
+                throw new Exception("Progress OCR conversion");
+        }
+        decimal? size=UpdateStatus.PackageSize("v1.0.7 v1.0.9 1 файл • 24.7 МБ");
+        if(size!=24.7m || !new UpdateStatus("downloading").Describe(size).Contains(Loc.T("packageOnly",24.7m.ToString("0.##"))) ||
+           !new UpdateStatus("downloading",50).Describe(size).Contains(12.35m.ToString("0.##")))
+            throw new Exception("Known size and estimate");
+        Console.WriteLine("PASS: progress pixels, moving bar, invalid readings and estimates");
     }
     static void Main(string[] args) {
         CheckSnowboyReady();
         CheckMenuSpeech();
+        const string header="v1.0.2 v1.0.7 2 файла • 24.5 МБ";
+        string target=UpdateStatus.Target(header);
+        if(target!="1.0.7" || UpdateStatus.PackageSize(header)!=24.5m ||
+           !UpdateStatus.Installed("✓ Версия 1.0.7 - Актуальна",target) ||
+           UpdateStatus.Installed("Версия 1.0.2 - Актуальна",target) ||
+           UpdateStatus.Installed("Версия 1.0.7 - Не актуальна",target) ||
+           UpdateStatus.Installed("Версия 1.0.7 - Актуальна",null) ||
+           UpdateStatus.Target("v1.0.2")!=null || UpdateStatus.PackageSize("")!=null)
+            throw new Exception("Updated selector and package metadata");
+        var progress=UpdateStatus.Parse("Загрузка обновления 12,25 МБ из 24,5 МБ");
+        if(progress==null || progress.Percent!=50 || progress.Done!=12.25m || progress.Total!=24.5m ||
+           UpdateStatus.Parse("Downloading 10 / 20 MB").Percent!=50 ||
+           UpdateStatus.Parse("Загрузка 100%").Phase!="downloading" ||
+           UpdateStatus.Parse("Скачано 90%").Done.HasValue ||
+           UpdateStatus.Parse("Установка обновления").Percent.HasValue ||
+           UpdateStatus.Parse("Загрузка 26 / 24 МБ").Done.HasValue ||
+           UpdateStatus.Parse("Ошибка установки").Phase!="progressFailed" ||
+           UpdateStatus.Parse("Обновление установлено").Phase!="progressDone" ||
+           UpdateStatus.Parse("Загрузить и установить (24,5 МБ)")!=null ||
+           UpdateStatus.Parse("")!=null) throw new Exception("Update status");
+        Console.WriteLine("PASS: amounts, percent, unknown status, installation and failure");
+        CheckProgressScan();
         string path=Path.GetTempFileName();
         try {
             var profiles=ControllerProfiles.Current;

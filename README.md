@@ -6,12 +6,12 @@ MKT-Access aims to make the Snowboy mod for Mortal Kombat Trilogy playable on Wi
 
 ## Project status
 
-The first Windows x64 prototype is available as source code. Offline launch and opening the original settings window were tested with Snowboy 1.0.2. Online play is untested. MKT-Access announces the main menu and the first player's fighter selection in Snowboy 1.0.2 HD. On fighter selection, only the fighter name is spoken automatically. Press Create on DualSense to hear the arena. Arena announcements require English OCR in Windows. Unrecognized captions are skipped.
+The first Windows x64 prototype is available as source code. Offline launch and opening the original settings window were tested with Snowboy 1.0.2. Online play is untested. MKT-Access announces the main menu, first-player fighter selection, towers, pause menu and quit confirmation in Snowboy HD. On fighter selection, only the fighter name is spoken automatically. Press Create on DualSense to hear the arena. Arena announcements require English OCR in Windows. If recognition fails, the launcher reports that the arena is unknown.
 
 ## Build and try the launcher
 
 1. Make sure your Windows desktop has a shortcut named `Mortal Kombat Trilogy (Snowboy).lnk`.
-2. Run `./build.ps1` from PowerShell in the repository root. Building requires the Windows 10 or 11 SDK for Windows.winmd. The script uses the .NET Framework 4.x compiler and downloads [Prism 0.18.4](https://github.com/ethindp/prism/releases/tag/v0.18.4) on first build. It checks the archive and DLL hashes.
+2. Run `./build.ps1` from PowerShell in the repository root. Install the Windows 10 or 11 SDK before building to enable OCR for arenas and updates. The script uses the .NET Framework 4.x compiler and downloads [Prism 0.18.4](https://github.com/ethindp/prism/releases/tag/v0.18.4) on first build. It checks the archive and DLL hashes.
 3. Open `bin/MKTAccess.exe`. The launcher follows the Windows display language and falls back to English. Press Enter on the first button (Offline) to start offline play. Use Tab and Shift+Tab to move between controls.
 4. To test speech without launching the game, choose the fourth button (Test Prism speech output). The test runs in a separate process.
 
@@ -21,8 +21,6 @@ The launcher targets button positions relative to the Snowboy window. A layout c
 
 ## Planned features
 
-- Configure both players’ controls.
-- Hear menu selections and character names.
 - Check health and time on demand and locate the opponent using stereo cues.
 - Navigate online play with a screen reader.
 
@@ -45,3 +43,17 @@ In Edit bindings, select a player and press Tab. Use Up and Down to select an ac
 Choose More → Export bindings to save both players’ current bindings to `bindings.json`. To transfer them, choose Import bindings, open the file and press Ctrl+S. Graphics settings stay unchanged.
 
 To restore bindings, choose More → Restore from backup, open a backup and review the bindings. Press Ctrl+S to save them. Graphics settings stay unchanged.
+
+## Game updates
+
+Choose “Check for game updates” to read the native launcher's current result. Restart Snowboy for a fresh check if needed. The update prompt also appears when opening the game or settings.
+
+Read the visible notes with the arrow keys. Tab to offline play, settings, installation or cancel. Escape closes the MKT-Access dialog. Installation requires a second confirmation that defaults to No. Snowboy handles the download and installation.
+
+Text recognition requires Windows SDK 10 or 11 at build time and Windows OCR for the Snowboy language at runtime. Recognition may contain errors. The dialog buttons remain available without OCR.
+
+With English Windows OCR installed, MKT-Access also checks known fighter names against English recognition of the same image region. If the text seems inaccurate, press Tab after the notes field. “Read alternate OCR result” appears when another scale produces different text. Press Space to read it from the beginning. Repeat Tab and Space to return to the main text. Both results may contain errors. Recognition runs locally. Switching versions of the text does not start installation.
+
+Choose “Test progress announcements without installing” to try simulated data. Press F1 to repeat the status. Progress tones depend on screen reader settings. MKT-Access reads Snowboy messages using Windows OCR. When only the percentage and package size are available, downloaded and remaining amounts are estimates. Short installation steps may occur between checks. After Snowboy restarts, the launcher checks the current version against the expected version. If there is insufficient information, the status remains unknown. Closing the monitor does not cancel the update.
+
+The monitor aims to sample every 100 ms. If the download text has no percentage, the monitor checks for a moving fill edge in a nearby horizontal bar. When the percentage is unknown, F1 reports the package size if available. A full bar alone never confirms installation.

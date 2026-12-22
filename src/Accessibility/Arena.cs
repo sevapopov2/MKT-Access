@@ -1,9 +1,11 @@
 using System;
 using System.Drawing;
 using System.Threading.Tasks;
+#if WINDOWS_OCR
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
+#endif
 
 internal static class Arena {
     internal static readonly string[] Names={
@@ -74,6 +76,7 @@ internal static class Arena {
         return result;
     }
 
+#if WINDOWS_OCR
     static OcrEngine engine;
     internal static async Task<string> Identify(byte[] mask) {
         foreach(int radius in new[]{1,0,2}) {
@@ -99,4 +102,9 @@ internal static class Arena {
             return result.Text;
         }
     }
+#else
+    internal static Task<string> Identify(byte[] mask) {
+        return Task.FromResult<string>(null);
+    }
+#endif
 }

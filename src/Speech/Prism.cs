@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using System.Collections.Generic;
 
 static class Prism {
+    internal const char QueuePrefix='\x01';
     const string Lib="prism.dll";
     [DllImport(Lib)] static extern IntPtr prism_init(IntPtr config);
     [DllImport(Lib)] static extern void prism_shutdown(IntPtr c);
@@ -51,7 +52,9 @@ static class Prism {
                 using(var input=new StreamReader(Console.OpenStandardInput(),Encoding.UTF8)) {
                     string line;
                     while((line=input.ReadLine())!=null) {
-                        if(prism_backend_speak(backend,Encoding.UTF8.GetBytes(line+"\0"),1)!=0) return 1;
+                        bool queue=line.Length>0 && line[0]==QueuePrefix;
+                        if(queue) line=line.Substring(1);
+                        if(prism_backend_speak(backend,Encoding.UTF8.GetBytes(line+"\0"),queue?(byte)0:(byte)1)!=0) return 1;
                     }
                 }
                 return 0;

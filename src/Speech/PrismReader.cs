@@ -5,6 +5,7 @@ sealed class PrismReader : IDisposable {
     internal string LastError { get; private set; }
     System.Diagnostics.Process reader;
     System.IO.StreamWriter speech;
+    internal bool Queue(string line) { return Speak(Prism.QueuePrefix+line); }
     internal bool Speak(string line) {
         try {
             if(reader==null || reader.HasExited) {
