@@ -664,6 +664,18 @@ msgctxt "updateAvailable"
 msgid "Game update available. Online play requires the update"
 msgstr ""
 
+msgctxt "alternateNotes"
+msgid "Read alternate OCR result"
+msgstr ""
+
+msgctxt "originalNotes"
+msgid "Return to main text"
+msgstr ""
+
+msgctxt "alternativeLabel"
+msgid "What’s new, alternate recognition"
+msgstr ""
+
 msgctxt "updateNotes"
 msgid "Visible release notes, recognized from the screen"
 msgstr ""
@@ -746,6 +758,10 @@ msgstr ""
 
 msgctxt "installing"
 msgid "Installing the update."
+msgstr ""
+
+msgctxt "packageOnly"
+msgid "Update size {0} MB. Percentage not yet available."
 msgstr ""
 
 msgctxt "noAmounts"

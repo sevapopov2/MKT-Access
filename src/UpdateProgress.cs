@@ -23,6 +23,8 @@ internal sealed class UpdateStatus {
             decimal done=package.Value*(Percent.Value/100m);
             line+=" "+Loc.T("estimatedAmounts",done.ToString("0.##"),package.Value.ToString("0.##"),(package.Value-done).ToString("0.##"));
         }
+        else if(Phase=="downloading" && package.HasValue)
+            line+=" "+Loc.T("packageOnly",package.Value.ToString("0.##"));
         else if(Phase=="downloading") line+=" "+Loc.T("noAmounts");
         return line;
     }
@@ -50,6 +52,10 @@ internal sealed class UpdateStatus {
         return match.Success && Amount(match.Groups[1].Value,out size) && size>0 ? (decimal?)size : null;
     }
 
+    internal static bool DownloadLine(string line) {
+        return Regex.IsMatch(line,@"^(загрузка|скачивание|скачано|загружено|скачиваем|downloading|downloaded)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+    }
+
     // Only accept explicit status lines. Never infer success from a closed
     // window, a full download bar or the available update's advertised size.
     internal static UpdateStatus Parse(string text) {
@@ -63,7 +69,7 @@ internal sealed class UpdateStatus {
                 return new UpdateStatus("progressDone");
             if(Regex.IsMatch(line,@"^(установка обновления|устанавливаем|устанавливается|installing)\b",flags))
                 phase="installing";
-            else if(Regex.IsMatch(line,@"^(загрузка|скачивание|скачано|загружено|скачиваем|downloading|downloaded)\b",flags))
+            else if(DownloadLine(line))
                 phase="downloading";
         }
         if(phase==null) return null;
@@ -100,7 +106,10 @@ internal sealed class UpdateProgress : AccessWindow {
         finally { foreach(var process in processes) process.Dispose(); }
     }
     readonly bool demo;
-    int step,misses;
+    readonly ProgressScan scan=new ProgressScan();
+    readonly Stopwatch missing=new Stopwatch();
+    IntPtr observed;
+    int step;
     UpdateStatus current;
 
     internal UpdateProgress(IntPtr window,string notes="") : base(Loc.T(window==IntPtr.Zero?"progressDemo":"progressTitle")) {
@@ -114,11 +123,12 @@ internal sealed class UpdateProgress : AccessWindow {
         Add(Loc.T("readProgress"),delegate { Report(); });
         Add(Loc.T(demo?"close":"closeMonitor"),delegate { Close(); });
         CancelButton=(Button)panel.Controls[3];
-        timer.Interval=demo?1000:500;
+        timer.Interval=demo?1000:100;
         timer.Tick+=Tick;
         Shown+=delegate {
             Display(new UpdateStatus(demo?"demoStart":"progressWait"));
-            timer.Start();
+            if(demo) timer.Start();
+            else Tick(this,EventArgs.Empty);
         };
     }
 
@@ -145,6 +155,7 @@ internal sealed class UpdateProgress : AccessWindow {
 
     async void Tick(object sender,EventArgs args) {
         timer.Stop();
+        var elapsed=Stopwatch.StartNew();
         if(demo) {
             step++;
             if(step<=4) { timer.Start(); return; }
@@ -156,6 +167,7 @@ internal sealed class UpdateProgress : AccessWindow {
             try {
                 // Snowboy recreates its selector after applying the update.
                 var selector=CurrentSelector();
+                if(observed!=selector) { scan.Reset(); observed=selector; }
                 using(var image=selector==IntPtr.Zero?null:SnowboyReady.ProgressScreen(selector)) {
                     if(image!=null) {
                         // Only reclaim focus once per selector, never from another app.
@@ -171,7 +183,7 @@ internal sealed class UpdateProgress : AccessWindow {
                             using(var strip=image.Clone(area,image.PixelFormat))
                                 if(UpdateStatus.Installed(await UpdateDialog.Notes(strip,true),target))
                                     next=new UpdateStatus("progressDone");
-                        } else next=UpdateStatus.Parse(await UpdateDialog.Notes(image,true));
+                        } else next=await scan.Read(image);
                     }
                 }
             } catch(Exception e) { System.Diagnostics.Debug.WriteLine(e); }
@@ -180,10 +192,16 @@ internal sealed class UpdateProgress : AccessWindow {
                current!=null && current.Phase=="downloading" && current.Percent.HasValue)
                 next=null;
             if(next!=null) {
-                misses=0;
+                missing.Reset();
                 Display(next);
                 if(next.Phase=="progressDone" || next.Phase=="progressFailed") return;
-            } else if(++misses==5) Display(new UpdateStatus("progressUnknown"));
+            } else {
+                if(!missing.IsRunning) missing.Start();
+                if(missing.ElapsedMilliseconds>=2500 && current.Phase!="progressUnknown")
+                    Display(new UpdateStatus("progressUnknown"));
+            }
+            // No overlapping OCR jobs. Count recognition time toward the interval.
+            timer.Interval=(int)Math.Max(1,100-elapsed.ElapsedMilliseconds);
         }
         timer.Start();
     }

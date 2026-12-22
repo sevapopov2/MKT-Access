@@ -109,8 +109,8 @@ class Launcher : AccessWindow {
         }
     }
 
-    DialogResult ShowUpdate(string notes,Control origin) {
-        using(var dialog=new UpdateDialog(notes)) {
+    DialogResult ShowUpdate(string notes,string alternative,Control origin) {
+        using(var dialog=new UpdateDialog(notes,alternative)) {
             // Keep the launcher hidden between the two modal dialogs.
             dialog.Activated+=delegate { if(Visible) Hide(); };
             try {
@@ -185,13 +185,16 @@ class Launcher : AccessWindow {
                     using(var screen=SnowboyReady.UpdateScreen(h)) {
                         if(!update.Observe(h,screen!=null)) continue;
                         string notes=await UpdateDialog.Notes(screen);
+                        string alternative=await UpdateDialog.Notes(screen,false,true);
+                        if(alternative==Loc.T("updateUnreadable")) alternative=null;
+                        else if(notes==Loc.T("updateUnreadable")) notes=alternative;
                         if(IsDisposed) return;
                         Text=title;
                         Enabled=true;
                         Activate();
                         DialogResult choice;
                         updateNotes=notes;
-                        choice=ShowUpdate(notes,origin);
+                        choice=ShowUpdate(notes,alternative,origin);
                         if(choice==DialogResult.Ignore) { x=378; y=374; }
                         else if(choice==DialogResult.Retry) { x=130; y=430; }
                         else if(choice==DialogResult.Yes) { x=260; y=317; install=true; }

@@ -666,6 +666,18 @@ msgctxt "updateAvailable"
 msgid "Game update available. Online play requires the update"
 msgstr "Доступно обновление игры. Оно необходимо для игры онлайн"
 
+msgctxt "alternateNotes"
+msgid "Read alternate OCR result"
+msgstr "Прочитать другой вариант распознавания"
+
+msgctxt "originalNotes"
+msgid "Return to main text"
+msgstr "Вернуться к основному тексту"
+
+msgctxt "alternativeLabel"
+msgid "What’s new, alternate recognition"
+msgstr "Что нового, другой вариант распознавания"
+
 msgctxt "updateNotes"
 msgid "Visible release notes, recognized from the screen"
 msgstr "Что нового"
@@ -749,6 +761,10 @@ msgstr "Загрузка."
 msgctxt "installing"
 msgid "Installing the update."
 msgstr "Установка обновления."
+
+msgctxt "packageOnly"
+msgid "Update size {0} MB. Percentage not yet available."
+msgstr "Размер обновления {0} МБ. Процент пока неизвестен."
 
 msgctxt "noAmounts"
 msgid "Download size unavailable."

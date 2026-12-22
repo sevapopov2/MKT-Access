@@ -119,6 +119,22 @@ class BindingTests {
             if(data[20*900+20]!=0 || data[90*900+20]!=255 || data[90*900+70]!=0)
                 throw new Exception("Update OCR gutter");
         }
+        if(UpdateDialog.MergeName("Кипд [ао","Kung Lao")!="Kung Lao" ||
+           UpdateDialog.MergeName("Имя","Bad")!="Имя" ||
+           UpdateDialog.MergeName("МК2","Jax")!="МК2")
+            throw new Exception("Mixed language names");
+        using(var d=new UpdateDialog("Main","Other")) {
+            d.Show();
+            var field=(TextBox)d.Panel.Controls[0];
+            var toggle=(Button)d.Panel.Controls[1];
+            toggle.PerformClick();
+            if(d.ActiveControl!=field || field.Text!="Other" || !field.ReadOnly ||
+               d.DialogResult!=DialogResult.None) throw new Exception("Alternative notes");
+            toggle.PerformClick();
+            if(d.ActiveControl!=field || field.Text!="Main" || field.SelectionStart!=0)
+                throw new Exception("Return to notes");
+            d.Close();
+        }
         using(var dialog=new UpdateDialog("Notes")) {
             var notes=(TextBox)dialog.Panel.Controls[0];
             var peer=dialog.AccessibilityObject;
@@ -154,6 +170,41 @@ class BindingTests {
         }
         Console.WriteLine("PASS: Snowboy selector readiness, update layout, version and dialog");
     }
+    static void CheckProgressScan() {
+        var scan=new ProgressScan();
+        var pixels=new byte[ProgressScan.Width*60];
+        Action<int> draw=percent=>{
+            Array.Clear(pixels,0,pixels.Length);
+            for(int y=20;y<34;y++)
+                for(int x=120;x<920;x++)
+                    pixels[y*ProgressScan.Width+x]=(byte)(x<120+percent*8?15:210);
+        };
+        draw(20);
+        if(scan.Bar(pixels,0,60,null)!=null || scan.Bar(pixels,0,60,null)!=null)
+            throw new Exception("Static line mistaken for a moving bar");
+        draw(42);
+        if(scan.Bar(pixels,0,60,null)!=42 || scan.Bar(pixels,0,60,70)!=null)
+            throw new Exception("Moving bar or OCR disagreement");
+        draw(50);
+        if(scan.Bar(pixels,0,60,null)!=null) throw new Exception("Lost calibration");
+        draw(10);
+        if(scan.Bar(pixels,0,60,null)!=null) throw new Exception("Regressing progress");
+        draw(99);
+        if(scan.Bar(pixels,0,60,null)!=99) throw new Exception("Near-full progress");
+        draw(100);
+        if(scan.Bar(pixels,0,60,null)!=null) throw new Exception("Full bar is not completion");
+        using(var bmp=new System.Drawing.Bitmap(520,30)) {
+            bmp.SetPixel(11,4,System.Drawing.Color.FromArgb(80,170,240));
+            var gray=ProgressScan.Pixels(bmp,60);
+            if(gray[8*1040+22]!=85 || gray[9*1040+23]!=85 || gray[0]!=255)
+                throw new Exception("Progress OCR conversion");
+        }
+        decimal? size=UpdateStatus.PackageSize("v1.0.7 v1.0.9 1 файл • 24.7 МБ");
+        if(size!=24.7m || !new UpdateStatus("downloading").Describe(size).Contains(Loc.T("packageOnly",24.7m.ToString("0.##"))) ||
+           !new UpdateStatus("downloading",50).Describe(size).Contains(12.35m.ToString("0.##")))
+            throw new Exception("Known size and estimate");
+        Console.WriteLine("PASS: progress pixels, moving bar, invalid readings and estimates");
+    }
     static void Main(string[] args) {
         CheckSnowboyReady();
         const string header="v1.0.2 v1.0.7 2 файла • 24.5 МБ";
@@ -177,6 +228,7 @@ class BindingTests {
            UpdateStatus.Parse("Загрузить и установить (24,5 МБ)")!=null ||
            UpdateStatus.Parse("")!=null) throw new Exception("Update status");
         Console.WriteLine("PASS: amounts, percent, unknown status, installation and failure");
+        CheckProgressScan();
         string path=Path.GetTempFileName();
         try {
             var profiles=ControllerProfiles.Current;

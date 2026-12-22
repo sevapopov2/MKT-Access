@@ -54,4 +54,8 @@ Read the visible notes with the arrow keys. Tab to offline play, settings, insta
 
 Text recognition requires Windows SDK 10 or 11 at build time and Windows OCR for the Snowboy language at runtime. Recognition may contain errors. The dialog buttons remain available without OCR.
 
+With English Windows OCR installed, MKT-Access also checks known fighter names against English recognition of the same image region. If the text seems inaccurate, press Tab after the notes field. “Read alternate OCR result” appears when another scale produces different text. Press Space to read it from the beginning. Repeat Tab and Space to return to the main text. Both results may contain errors. Recognition runs locally. Switching versions of the text does not start installation.
+
 Choose “Test progress announcements without installing” to try simulated data. Press F1 to repeat the status. Progress tones depend on screen reader settings. MKT-Access reads Snowboy messages using Windows OCR. When only the percentage and package size are available, downloaded and remaining amounts are estimates. Short installation steps may occur between checks. After Snowboy restarts, the launcher checks the current version against the expected version. If there is insufficient information, the status remains unknown. Closing the monitor does not cancel the update.
+
+The monitor aims to sample every 100 ms. If the download text has no percentage, the monitor checks for a moving fill edge in a nearby horizontal bar. When the percentage is unknown, F1 reports the package size if available. A full bar alone never confirms installation.

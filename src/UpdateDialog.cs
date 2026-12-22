@@ -24,7 +24,7 @@ internal sealed class UpdateConfirmation : AccessWindow {
 }
 
 internal sealed class UpdateDialog : AccessWindow {
-    internal UpdateDialog(string notes) : base(Loc.T("updateAvailable")) {
+    internal UpdateDialog(string notes,string alternative=null) : base(Loc.T("updateAvailable")) {
         AccessibleRole=AccessibleRole.Dialog;
         AccessibleName=Text;
         // NVDA 2026.3 synthesizes a dialog description from child controls
@@ -40,6 +40,19 @@ internal sealed class UpdateDialog : AccessWindow {
             Dock=DockStyle.Top, Height=Font.Height*9, TabIndex=0
         };
         panel.Controls.Add(text);
+        if(!String.IsNullOrWhiteSpace(alternative) && alternative!=notes) {
+            bool alternate=false;
+            Add(Loc.T("alternateNotes"),(sender,args)=>{
+                alternate=!alternate;
+                var button=(Button)sender;
+                button.Text=button.AccessibleName=Loc.T(alternate?"originalNotes":"alternateNotes");
+                text.AccessibleName=Loc.T(alternate?"alternativeLabel":"updateNotes");
+                text.Text=alternate?alternative:notes;
+                text.Select(0,0);
+                text.ScrollToCaret();
+                text.Focus();
+            });
+        }
         AddChoice("updateOffline",DialogResult.Ignore);
         AddChoice("settings",DialogResult.Retry);
         Add(Loc.T("testProgress"),(sender,args)=>WithNotesHidden((Control)sender,delegate {
@@ -108,27 +121,94 @@ internal sealed class UpdateDialog : AccessWindow {
         return data;
     }
 
-    internal static async Task<string> Notes(Bitmap screen,bool progress=false) {
+    // Only borrow a Latin fighter name from the same location. Never copy
+    // the English engine's guesses about the surrounding Russian sentence.
+    static readonly Regex Fighter=new Regex(
+        @"^(?:Kung Lao|Liu Kang|Johnny Cage|Noob Saibot|Shang Tsung|Shao Kahn|Sub-Zero|Jax|Kitana|Mileena|Jade|Sonya|Kano|Scorpion|Reptile|Smoke|Sektor|Cyrax|Rain|Ermac|Sindel|Sheeva|Stryker|Kabal|Nightwolf|Baraka|Raiden|Goro|Kintaro|Motaro|Chameleon|Khameleon)$",
+        RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+
+    internal static string MergeName(string original,string latin) {
+        if(!Fighter.IsMatch(latin) || !Regex.IsMatch(original,@"[А-Яа-яЁё]") ||
+           Regex.IsMatch(original,@"[\d:()]") || Math.Abs(original.Length-latin.Length)>2) return original;
+        return latin;
+    }
+
+#if WINDOWS_OCR
+    static string MixedLine(OcrLine line,OcrResult english) {
+        string text=line.Text;
+        int cursor=0;
+        for(int i=0;i<line.Words.Count;i++) {
+            var word=line.Words[i];
+            int start=text.IndexOf(word.Text,cursor,StringComparison.Ordinal);
+            if(start<0) break;
+            cursor=start+word.Text.Length;
+            foreach(var enLine in english.Lines) {
+                for(int j=0;j<enLine.Words.Count;j++) {
+                    var en=enLine.Words[j];
+                    var a=word.BoundingRect;
+                    var b=en.BoundingRect;
+                    if(Math.Abs(a.X-b.X)>6 || Math.Abs(a.Y-b.Y)>8) continue;
+                    for(int n=2;n>=1;n--) {
+                        if(i+n>line.Words.Count || j+n>enLine.Words.Count) continue;
+                        var tail=line.Words[i+n-1];
+                        var end=tail.BoundingRect;
+                        var enEnd=enLine.Words[j+n-1].BoundingRect;
+                        if(Math.Abs(end.Right-enEnd.Right)>7) continue;
+                        string latin=en.Text+(n==2?" "+enLine.Words[j+1].Text:"");
+                        int pos=n==1?start:text.IndexOf(tail.Text,cursor,StringComparison.Ordinal);
+                        if(pos<0) continue;
+                        int length=pos+tail.Text.Length-start;
+                        string original=text.Substring(start,length);
+                        string name=MergeName(original,latin);
+                        if(name==original) continue;
+                        text=text.Remove(start,length).Insert(start,name);
+                        cursor=start+name.Length;
+                        i+=n-1;
+                        goto NextWord;
+                    }
+                }
+            }
+            NextWord: ;
+        }
+        return text;
+    }
+#endif
+
+    internal static Task<string> ProgressText(byte[] pixels,int height,Action<int> anchor) {
+        return Recognize(null,false,pixels,height,anchor);
+    }
+
+    internal static Task<string> Notes(Bitmap screen,bool progress=false,bool alternate=false) {
+        if(!progress) return Recognize(screen,alternate,null,0,null);
+        int h=Math.Min(1800,screen.Height*ProgressScan.Width/screen.Width);
+        return ProgressText(ProgressScan.Pixels(screen,h),h,null);
+    }
+
+    static async Task<string> Recognize(Bitmap screen,bool alternate,byte[] pixels,int height,Action<int> anchor) {
 #if WINDOWS_OCR
         try {
             string language=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
             var engine=OcrEngine.TryCreateFromLanguage(new Windows.Globalization.Language(language))
                 ?? OcrEngine.TryCreateFromUserProfileLanguages();
             if(engine!=null) {
-                int w=progress?1040:900,h=progress?Math.Min(1800,screen.Height*w/screen.Width):340;
-                byte[] data;
-                if(progress) {
-                    data=new byte[w*h];
-                    for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
-                        var c=screen.GetPixel(x*screen.Width/w,y*screen.Height/h);
-                        data[y*w+x]=(byte)(255-Math.Max(c.R,c.G));
-                    }
-                } else data=NotesPixels(screen,w,h);
+                bool progress=pixels!=null;
+                int w=progress?ProgressScan.Width:(alternate?1350:900);
+                int h=progress?height:(alternate?510:340);
+                byte[] data=pixels??NotesPixels(screen,w,h);
                 using(var bitmap=SoftwareBitmap.CreateCopyFromBuffer(data.AsBuffer(),BitmapPixelFormat.Gray8,w,h)) {
                     var result=await engine.RecognizeAsync(bitmap);
+                    OcrResult english=null;
+                    if(!progress && !alternate && language!="en") {
+                        try {
+                            var en=OcrEngine.TryCreateFromLanguage(new Windows.Globalization.Language("en"));
+                            if(en!=null) english=await en.RecognizeAsync(bitmap);
+                        } catch(Exception e) { System.Diagnostics.Debug.WriteLine(e); }
+                    }
                     var lines=new System.Collections.Generic.List<string>();
                     foreach(var line in result.Lines) {
-                        string text=Clean(line.Text,lines.Count==0);
+                        string text=alternate?line.Text:Clean(english==null?line.Text:MixedLine(line,english),lines.Count==0);
+                        if(anchor!=null && line.Words.Count>0 && UpdateStatus.DownloadLine(text.Trim()))
+                            anchor((int)line.Words[0].BoundingRect.Y);
                         if(!String.IsNullOrWhiteSpace(text)) lines.Add(text);
                     }
                     if(lines.Count>0) return String.Join(Environment.NewLine,lines);
