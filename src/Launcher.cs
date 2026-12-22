@@ -83,7 +83,9 @@ class Launcher : AccessWindow {
         Shown+=delegate {
             var games=Process.GetProcessesByName("mktrilw_snowboy");
             try {
-                if(games.Length==1 && games[0].MainWindowTitle=="MK Trilogy") WatchGame(games[0].Id);
+                // Snowboy can replace the selector window before the game title is ready.
+                // GameMenu only reads the foreground window of this process.
+                if(games.Length==1) WatchGame(games[0].Id);
             } finally { foreach(var game in games) game.Dispose(); }
         };
         Add(Loc.T("offline"), delegate { Open(378,185,true); }, Loc.T("offlineDetail"));
@@ -139,6 +141,7 @@ class Launcher : AccessWindow {
             }
             var ready=new SnowboyReady();
             IntPtr selector=IntPtr.Zero;
+            int watchedPid=0;
             var timer=Stopwatch.StartNew();
             while(timer.ElapsedMilliseconds<(selector!=IntPtr.Zero?60000:15000)) {
                 await System.Threading.Tasks.Task.Delay(250);
@@ -146,10 +149,19 @@ class Launcher : AccessWindow {
                 var procs=Process.GetProcessesByName(game);
                 int pid=procs.Length==1?procs[0].Id:0;
                 IntPtr h;
-                try { h=procs.Length==1?procs[0].MainWindowHandle:IntPtr.Zero; }
+                bool inGame;
+                try {
+                    h=procs.Length==1?procs[0].MainWindowHandle:IntPtr.Zero;
+                    inGame=waitForCheck && h!=IntPtr.Zero && procs[0].MainWindowTitle=="MK Trilogy";
+                }
                 finally { foreach(var proc in procs) proc.Dispose(); }
+                // Manual offline launch from the update screen bypasses our click.
+                if(waitForCheck && pid!=0 && watchedPid!=pid) {
+                    WatchGame(pid);
+                    watchedPid=pid;
+                }
                 // Closing Snowboy or manually entering the game cancels the pending click.
-                if(selector!=IntPtr.Zero && h!=selector) return;
+                if(inGame || (selector!=IntPtr.Zero && h!=selector)) return;
                 if(h==IntPtr.Zero || !IsWindowEnabled(h)) { ready.Observe(h,false); continue; }
                 var name=new StringBuilder(128);
                 GetClassName(h,name,128);
@@ -166,7 +178,6 @@ class Launcher : AccessWindow {
                 SetForegroundWindow(h);
                 if(!PostMessage(h,0x201,1,point) || !PostMessage(h,0x202,0,point))
                     throw new Exception(Loc.T("clickFailed"));
-                if(waitForCheck) WatchGame(pid);
                 return;
             }
             throw new Exception(Loc.T(selector!=IntPtr.Zero?"snowboyTimeout":"menuMissing"));

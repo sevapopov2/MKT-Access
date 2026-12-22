@@ -9,9 +9,12 @@ sealed class GameMenu : IDisposable {
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out int pid);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rectangle bounds);
-    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h,ref Point point);
+    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr window);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr window,IntPtr dc);
+    [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dest,int x,int y,int width,int height,
+        IntPtr source,int sx,int sy,int op);
     [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
-    const int NormalInterval=100, PauseInterval=20;
+    const int NormalInterval=100, MenuInterval=20;
     readonly Timer timer=new Timer { Interval=NormalInterval };
     readonly MenuAnnouncer menu;
     readonly Process game;
@@ -110,6 +113,40 @@ sealed class GameMenu : IDisposable {
         return 2+bottom; // NO / YES
     }
 
+    static int Offset(int choice,int basis) { return choice<0 ? -1 : basis+choice; }
+
+    internal static Rectangle Viewport(int width,int height) {
+        // In windowed mode the native menu takes 20 px out of 640 x 480.
+        // Snowboy stretches the scene to fill the remaining client area.
+        if(width==640 && height==460) return new Rectangle(0,0,width,height);
+        int w=Math.Min(width,height*4/3), h=w*3/4;
+        return new Rectangle((width-w)/2,(height-h)/2,w,h);
+    }
+
+    bool Capture(IntPtr window,Rectangle view,int top,bool caption) {
+        // Read the game client directly. Desktop capture goes black with NVDA Screen Curtain.
+        IntPtr source=GetDC(window);
+        if(source==IntPtr.Zero) return false;
+        try {
+            using(var graphics=Graphics.FromImage(strip)) {
+                IntPtr dest=graphics.GetHdc();
+                try {
+                    Func<int,int,int,int,bool> copy=(x1,y1,x2,y2)=>{
+                        int x=x1*view.Width/1152,y=y1*view.Height/864;
+                        return BitBlt(dest,x,y-top,x2*view.Width/1152-x,y2*view.Height/864-y,
+                            source,view.X+x,view.Y+y,0x00CC0020);
+                    };
+                    if(last<0) return BitBlt(dest,0,0,strip.Width,strip.Height,
+                        source,view.X,view.Y+top,0x00CC0020);
+                    if(last>=PauseBase) return copy(390,398,760,536);
+                    if(last>=TowerBase) return copy(310,80,765,118) && copy(100,738,1045,774);
+                    if(last>=FighterBase) return copy(64,58,1092,caption?826:775);
+                    return copy(24,284,1124,594);
+                } finally { graphics.ReleaseHdc(dest); }
+            }
+        } finally { ReleaseDC(window,source); }
+    }
+
     internal int Read() { byte[] ignored; return Read(false,out ignored); }
 
     internal int Read(bool caption,out byte[] mask) {
@@ -122,26 +159,24 @@ sealed class GameMenu : IDisposable {
         var old=SetThreadDpiAwarenessContext(new IntPtr(-4));
         try {
             Rectangle bounds;
-            Point origin=Point.Empty;
-            if(!GetClientRect(h,out bounds) || !ClientToScreen(h,ref origin)) return -1;
-            int w=Math.Min(bounds.Width,bounds.Height*4/3), height=w*3/4;
-            if(w<300) return -1;
+            if(!GetClientRect(h,out bounds)) return -1;
+            Rectangle view=Viewport(bounds.Width,bounds.Height);
+            int w=view.Width,height=view.Height;
+            if(w<300 || height<200) return -1;
             int top=height/18,rows=height*96/100-top;
-            if(strip==null || strip.Width!=w) {
+            if(strip==null || strip.Width!=w || strip.Height!=rows) {
                 if(strip!=null) strip.Dispose();
                 strip=new Bitmap(w,rows);
             }
-            // While navigating Continue / Quit, copy just the two rows.
-            bool pauseOnly=last>=PauseBase;
-            var area=pauseOnly ? Rectangle.FromLTRB(390*w/1152,398*height/864-top,
-                760*w/1152,536*height/864-top) : new Rectangle(Point.Empty,strip.Size);
-            using(var graphics=Graphics.FromImage(strip))
-                graphics.CopyFromScreen(origin.X+(bounds.Width-w)/2+area.X,origin.Y+(bounds.Height-height)/2+top+area.Y,
-                    area.X,area.Y,area.Size);
+            if(!Capture(h,view,top,caption)) return -1;
             Func<int,int,Color> pixel=(x,y)=>strip.GetPixel(x*w/1152,y*height/864-top);
-            if(pauseOnly) {
-                int row=PauseChoice(pixel);
-                return row<0 ? -1 : PauseBase+row;
+            if(last>=0) {
+                if(last>=PauseBase) return Offset(PauseChoice(pixel),PauseBase);
+                if(last>=TowerBase) return Offset(Tower(pixel),TowerBase);
+                if(last<FighterBase) return Detect(pixel);
+                int fighter=FighterGrid.Detect(pixel);
+                if(fighter>=0 && caption) mask=Arena.Caption(pixel);
+                return Offset(fighter,FighterBase);
             }
             int mode=Detect(pixel);
             if(mode>=0) return mode;
@@ -168,7 +203,8 @@ sealed class GameMenu : IDisposable {
         try { index=Read(requested,out mask); }
         catch(System.ComponentModel.Win32Exception) { index=-1; mask=null; }
 
-        timer.Interval=index>=PauseBase ? PauseInterval : NormalInterval;
+        // One fast full scan after a missing outline covers screen transitions.
+        timer.Interval=index>=0 || last>=0 ? MenuInterval : NormalInterval;
         if(index!=last) {
             reading=null;
             requested=false;
@@ -188,7 +224,7 @@ sealed class GameMenu : IDisposable {
             } else if(index>=TowerBase) {
                 string key="tower"+(index-TowerBase);
                 menu.Observe("towers",Loc.T("towerSelect"),key,Loc.T(key));
-            } else if(index==last) {
+            } else {
                 if(index<FighterBase) menu.Observe("main",Loc.T("gameMain"),"mode"+index,
                     Loc.T("gamePosition",Loc.T("gameMode"+index),index+1,4));
                 else {

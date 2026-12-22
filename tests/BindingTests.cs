@@ -64,6 +64,10 @@ class BindingTests {
     }
 
     static void CheckFighterGrid() {
+        if(GameMenu.Viewport(640,460)!=new System.Drawing.Rectangle(0,0,640,460) ||
+           GameMenu.Viewport(1920,1080)!=new System.Drawing.Rectangle(240,0,1440,1080) ||
+           GameMenu.Viewport(1152,864)!=new System.Drawing.Rectangle(0,0,1152,864))
+            throw new Exception("Game viewport in windowed and fullscreen modes");
         int total=0;
         for(int i=0;i<40;i++) {
             int cx=137+126*(i%8),cy=134+141*(i/8);
