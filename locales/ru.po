@@ -1100,9 +1100,9 @@ msgctxt "readProgress"
 msgid "Report status (F1)"
 msgstr "Узнать состояние (F1)"
 
-msgctxt "closeMonitor"
-msgid "Close monitor and let the game continue updating"
-msgstr "Закрыть окно наблюдения без отмены обновления"
+msgctxt "closeMonitorHint"
+msgid "The update will continue."
+msgstr "Обновление продолжится."
 
 msgctxt "updateNo"
 msgid "No"

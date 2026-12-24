@@ -267,7 +267,21 @@ class BindingTests {
             if(data[20*900+20]!=0 || data[90*900+20]!=255 || data[90*900+70]!=0)
                 throw new Exception("Update OCR gutter");
         }
-        if(UpdateDialog.MergeName("Кипд [ао","Kung Lao")!="Kung Lao" ||
+        var rows=new byte[900*340];
+        for(int i=0;i<rows.Length;i++) rows[i]=255;
+        for(int y=257;y<274;y++) for(int x=49;x<71;x++) rows[y*900+x]=0;
+        for(int x=0;x<900;x++) rows[200*900+x]=0;
+        var shortRows=new System.Collections.Generic.List<System.Drawing.Rectangle>(UpdateDialog.ShortRows(rows,900,340));
+        if(shortRows.Count!=1 || shortRows[0]!=new System.Drawing.Rectangle(49,257,22,17))
+            throw new Exception("Missing wrapped note or spurious separator");
+        string normalized=UpdateDialog.Clean("Jax (МК2 и МКЗ) MK2 MК3 МK2 МК3 (Р2)");
+        if(normalized!="Jax (MK2 и MK3) MK2 MK3 MK2 MK3 (P2)" ||
+           UpdateDialog.Clean(normalized)!=normalized ||
+           UpdateDialog.Clean("АМК2 МК23 МКЗавод МК2_А З Р2")!="АМК2 МК23 МКЗавод МК2_А З Р2")
+            throw new Exception("Game abbreviations must be isolated and stable");
+        if(UpdateDialog.MergeName("Кипд Lao)","Kung Lao)")!="Kung Lao)" ||
+           UpdateDialog.Clean("МКЗ (Р2)")!="MK3 (P2)" ||
+           UpdateDialog.MergeName("Кипд [ао","Kung Lao")!="Kung Lao" ||
            UpdateDialog.MergeName("Имя","Bad")!="Имя" ||
            UpdateDialog.MergeName("МК2","Jax")!="МК2")
             throw new Exception("Mixed language names");
@@ -319,6 +333,13 @@ class BindingTests {
         Console.WriteLine("PASS: Snowboy selector readiness, update layout, version and dialog");
     }
     static void CheckProgressScan() {
+        foreach(var window in new[]{IntPtr.Zero,new IntPtr(1)}) {
+            using(var dialog=new UpdateProgress(window)) {
+                var close=(Button)dialog.CancelButton;
+                if(close.Text!=Loc.T("close") || close.AccessibleName!=close.Text)
+                    throw new Exception("Short progress dialog close button");
+            }
+        }
         var scan=new ProgressScan();
         var pixels=new byte[ProgressScan.Width*60];
         Action<int> draw=percent=>{
@@ -341,6 +362,24 @@ class BindingTests {
         if(scan.Bar(pixels,0,60,null)!=99) throw new Exception("Near-full progress");
         draw(100);
         if(scan.Bar(pixels,0,60,null)!=null) throw new Exception("Full bar is not completion");
+        var downloading=new UpdateStatus("downloading");
+        scan.Reset();
+        draw(10);
+        if(scan.Observe(pixels,60,downloading,12).Percent.HasValue ||
+           scan.Observe(pixels,60,null,-1)!=null)
+            throw new Exception("Unconfirmed download percentage");
+        draw(38);
+        if(scan.Observe(pixels,60,downloading,12).Percent!=38)
+            throw new Exception("Lost bar after a single OCR miss");
+        scan.Observe(pixels,60,null,-1);
+        scan.Observe(pixels,60,null,-1);
+        draw(56);
+        if(scan.Observe(pixels,60,downloading,12).Percent.HasValue)
+            throw new Exception("Stale bar after repeated misses");
+        scan.Observe(pixels,60,new UpdateStatus("installing"),-1);
+        draw(75);
+        if(scan.Observe(pixels,60,downloading,12).Percent.HasValue)
+            throw new Exception("Stale bar across phases");
         using(var bmp=new System.Drawing.Bitmap(520,30)) {
             bmp.SetPixel(11,4,System.Drawing.Color.FromArgb(80,170,240));
             var gray=ProgressScan.Pixels(bmp,60);
@@ -348,6 +387,10 @@ class BindingTests {
                 throw new Exception("Progress OCR conversion");
         }
         decimal? size=UpdateStatus.PackageSize("v1.0.7 v1.0.9 1 файл • 24.7 МБ");
+        if(UpdateStatus.PackageSize("v1.0.9 v1.0.10\r\n1 файл • 24.8 МБ\r\nBaraka")!=24.8m ||
+           UpdateStatus.PackageSize("v1.0.9 v1.0.10\n2 files • 12,5 MB")!=12.5m ||
+           UpdateStatus.PackageSize("v1.0.9 v1.0.10\nDescription 24.8 MB")!=null)
+            throw new Exception("Split package header");
         if(size!=24.7m || !new UpdateStatus("downloading").Describe(size).Contains(Loc.T("packageOnly",24.7m.ToString("0.##"))) ||
            !new UpdateStatus("downloading",50).Describe(size).Contains(12.35m.ToString("0.##")))
             throw new Exception("Known size and estimate");
@@ -366,6 +409,12 @@ class BindingTests {
            UpdateStatus.Target("v1.0.2")!=null || UpdateStatus.PackageSize("")!=null)
             throw new Exception("Updated selector and package metadata");
         var progress=UpdateStatus.Parse("Загрузка обновления 12,25 МБ из 24,5 МБ");
+        var installing=UpdateStatus.Parse("Установка…\nЗагрузка 100%");
+        if(installing==null || installing.Phase!="installing" || installing.Percent.HasValue ||
+           UpdateStatus.Parse("Загрузка 100%\nУстановка файлов: 15%").Percent!=15 ||
+           UpdateStatus.Parse("Установка и настройка игры")!=null ||
+           UpdateStatus.Parse("Установка...\nОбновление установлено").Phase!="progressDone")
+            throw new Exception("Installation phase and stale download percentage");
         if(progress==null || progress.Percent!=50 || progress.Done!=12.25m || progress.Total!=24.5m ||
            UpdateStatus.Parse("Downloading 10 / 20 MB").Percent!=50 ||
            UpdateStatus.Parse("Загрузка 100%").Phase!="downloading" ||

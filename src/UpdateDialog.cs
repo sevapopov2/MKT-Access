@@ -97,6 +97,17 @@ internal sealed class UpdateDialog : AccessWindow {
         if(first) line=Regex.Replace(line,@"(?i)^\s*что\s+нового\s*:\s*","");
         // Windows OCR sometimes reads the diamond bullet as Cyrillic Ф.
         line=Regex.Replace(line,@"^\s*Ф\s+(?=Настройки\s+управления\s*:)","");
+        return CleanCommon(NormalizeGameTerms(line));
+    }
+
+    // Keep game-specific substitutions out of progress and version parsing.
+    static string NormalizeGameTerms(string line) {
+        line=Regex.Replace(line,@"\b[МM][КK]([23З])\b",m=>m.Groups[1].Value=="2"?"MK2":"MK3");
+        line=Regex.Replace(line,@"\(Р([12])\)","(P$1)");
+        return line;
+    }
+
+    static string CleanCommon(string line) {
         return Regex.Replace(line,@"\bv[0-9OoОо]+(?:\.[0-9OoОо]+){2,}\b",
             m=>m.Value.Replace('O','0').Replace('o','0').Replace('О','0').Replace('о','0')).Replace("Shift, Ctd","Shift, Ctrl").Replace(" МЬ"," МБ").Replace("кяавиши","клавиши");
     }
@@ -128,12 +139,84 @@ internal sealed class UpdateDialog : AccessWindow {
         RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
 
     internal static string MergeName(string original,string latin) {
+        if(original.Length>1 && latin.Length>1 && original.EndsWith(")") && latin.EndsWith(")"))
+            return MergeName(original.Substring(0,original.Length-1),latin.Substring(0,latin.Length-1))+")";
         if(!Fighter.IsMatch(latin) || !Regex.IsMatch(original,@"[А-Яа-яЁё]") ||
            Regex.IsMatch(original,@"[\d:()]") || Math.Abs(original.Length-latin.Length)>2) return original;
         return latin;
     }
 
+    // Find isolated short rows below the heading. OCR can drop a whole
+    // wrapped line when it contains only one or two characters.
+    internal static System.Collections.Generic.IEnumerable<Rectangle> ShortRows(byte[] data,int w,int h) {
+        int top=-1,left=w,right=-1;
+        for(int y=h/5;y<=h;y++) {
+            bool ink=false;
+            if(y<h) for(int x=0;x<w;x++) {
+                if(data[y*w+x]>=145) continue;
+                ink=true;
+                left=Math.Min(left,x);
+                right=Math.Max(right,x);
+            }
+            if(ink) {
+                if(top<0) top=y;
+            } else if(top>=0) {
+                if(y-top>=h/36 && y-top<=h/10 && right-left<w/6)
+                    yield return Rectangle.FromLTRB(left,top,right+1,y);
+                top=-1; left=w; right=-1;
+            }
+        }
+    }
+
 #if WINDOWS_OCR
+    static async Task<string> ReadShortRow(OcrEngine engine,byte[] data,int w,Rectangle row) {
+        // Supply context on both sides for the word detector. Only accept
+        // words whose bounding boxes are inside the original image strip.
+        int x0=78, width=row.Width+368, height=56;
+        var pixels=new byte[width*height];
+        using(var canvas=new Bitmap(width,height))
+        using(var g=Graphics.FromImage(canvas))
+        using(var font=new Font("Segoe UI",24,GraphicsUnit.Pixel)) {
+            g.Clear(Color.White);
+            g.DrawString("Test",font,Brushes.Black,10,12);
+            g.DrawString("Test",font,Brushes.Black,x0+row.Width+8,12);
+            for(int y=0;y<height;y++) for(int x=0;x<width;x++)
+                pixels[y*width+x]=canvas.GetPixel(x,y).G;
+        }
+        for(int y=0;y<row.Height;y++)
+            Array.Copy(data,(row.Y+y)*w+row.X,pixels,((height-row.Height)/2+y)*width+x0,row.Width);
+        using(var bitmap=SoftwareBitmap.CreateCopyFromBuffer(pixels.AsBuffer(),BitmapPixelFormat.Gray8,width,height)) {
+            var result=await engine.RecognizeAsync(bitmap);
+            var words=new System.Collections.Generic.List<string>();
+            foreach(var line in result.Lines) foreach(var word in line.Words) {
+                var box=word.BoundingRect;
+                if(box.Left>=x0-3 && box.Right<=x0+row.Width+3) words.Add(word.Text);
+            }
+            return Regex.Replace(String.Join(" ",words),@"^[РP]\s*([12])$","P$1");
+        }
+    }
+
+    static async Task RestoreRows(OcrEngine engine,OcrResult result,byte[] data,int w,int h,
+        System.Collections.Generic.List<string> lines) {
+        int added=0;
+        foreach(var row in ShortRows(data,w,h)) {
+            int before=0;
+            bool covered=false;
+            foreach(var line in result.Lines) {
+                if(line.Words.Count==0) continue;
+                var box=line.Words[0].BoundingRect;
+                if(box.Bottom<=row.Top) before++;
+                else if(box.Top<row.Bottom) { covered=true; break; }
+            }
+            if(covered) continue;
+            string text=await ReadShortRow(engine,data,w,row);
+            if(text.Length>0) {
+                lines.Insert(Math.Min(before+added,lines.Count),text);
+                added++;
+            }
+        }
+    }
+
     static string MixedLine(OcrLine line,OcrResult english) {
         string text=line.Text;
         int cursor=0;
@@ -206,10 +289,15 @@ internal sealed class UpdateDialog : AccessWindow {
                     }
                     var lines=new System.Collections.Generic.List<string>();
                     foreach(var line in result.Lines) {
-                        string text=alternate?line.Text:Clean(english==null?line.Text:MixedLine(line,english),lines.Count==0);
+                        string text=alternate?line.Text:progress?CleanCommon(line.Text):
+                            Clean(english==null?line.Text:MixedLine(line,english),lines.Count==0);
                         if(anchor!=null && line.Words.Count>0 && UpdateStatus.DownloadLine(text.Trim()))
                             anchor((int)line.Words[0].BoundingRect.Y);
                         if(!String.IsNullOrWhiteSpace(text)) lines.Add(text);
+                    }
+                    if(!progress && !alternate) {
+                        try { await RestoreRows(engine,result,data,w,h,lines); }
+                        catch(Exception e) { System.Diagnostics.Debug.WriteLine(e); }
                     }
                     if(lines.Count>0) return String.Join(Environment.NewLine,lines);
                 }
