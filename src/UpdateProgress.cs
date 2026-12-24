@@ -47,7 +47,12 @@ internal sealed class UpdateStatus {
     }
 
     internal static decimal? PackageSize(string notes) {
-        var match=Regex.Match(notes.Split('\n')[0],@"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:МБ|MB)\b",RegexOptions.IgnoreCase);
+        // OCR may split the file count and size from the version pair.
+        var lines=notes.Split('\n');
+        const string sizePattern=@"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:МБ|MB)\b";
+        var match=Regex.Match(lines[0],sizePattern,RegexOptions.IgnoreCase);
+        if(!match.Success && lines.Length>1 && Target(notes)!=null)
+            match=Regex.Match(lines[1],@"^\s*\d+\s*(?:файл(?:а|ов)?|files?)\s*[•·-]?\s*"+sizePattern+@"\s*$",RegexOptions.IgnoreCase);
         decimal size;
         return match.Success && Amount(match.Groups[1].Value,out size) && size>0 ? (decimal?)size : null;
     }
@@ -60,20 +65,22 @@ internal sealed class UpdateStatus {
     // window, a full download bar or the available update's advertised size.
     internal static UpdateStatus Parse(string text) {
         const RegexOptions flags=RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
-        string phase=null;
+        string phase=null,installLine=null;
         foreach(string raw in text.Split('\n')) {
             string line=raw.Trim();
             if(Regex.IsMatch(line,@"^(ошибка (загрузки|установки|обновления)|не удалось (скачать|установить)|(?:download|installation|update) failed)",flags))
                 return new UpdateStatus("progressFailed");
             if(Regex.IsMatch(line,@"^(обновление (успешно )?установлено|установка (успешно )?завершена|update installed|installation complete)\b",flags))
                 return new UpdateStatus("progressDone");
-            if(Regex.IsMatch(line,@"^(установка обновления|устанавливаем|устанавливается|installing)\b",flags))
+            if(Regex.IsMatch(line,@"^(?:(?:установка обновления|устанавливаем|устанавливается|installing)\b|установка(?:\s+файлов)?[\s.:…]*(?:\d{1,3}\s*%)?[\s.…]*$)",flags)) {
                 phase="installing";
-            else if(DownloadLine(line))
+                installLine=line;
+            } else if(installLine==null && DownloadLine(line))
                 phase="downloading";
         }
         if(phase==null) return null;
-        var pct=Regex.Match(text,@"(?<![\d.,])(\d{1,3}(?:[.,]\d+)?)\s*%");
+        // The previous download can still show 100% during installation.
+        var pct=Regex.Match(installLine??text,@"(?<![\d.,])(\d{1,3}(?:[.,]\d+)?)\s*%");
         decimal n;
         int? percent=pct.Success && Amount(pct.Groups[1].Value,out n) && n<=100 ? (int?)n : null;
         if(phase=="downloading") {
@@ -121,7 +128,7 @@ internal sealed class UpdateProgress : AccessWindow {
         panel.Controls.Add(status);
         panel.Controls.Add(bar);
         Add(Loc.T("readProgress"),delegate { Report(); });
-        Add(Loc.T(demo?"close":"closeMonitor"),delegate { Close(); });
+        Add(Loc.T("close"),delegate { Close(); });
         CancelButton=(Button)panel.Controls[3];
         timer.Interval=demo?1000:100;
         timer.Tick+=Tick;
@@ -147,7 +154,11 @@ internal sealed class UpdateProgress : AccessWindow {
             !current.Percent.HasValue && next.Percent.HasValue;
         current=next;
         status.Text=(demo?Loc.T("demoPrefix")+" ":"")+next.Describe(package);
-        if(changed) bar.AccessibleName=Loc.T(next.Phase);
+        if(changed) {
+            bar.AccessibleName=Loc.T(next.Phase);
+            bool active=next.Phase=="downloading" || next.Phase=="installing";
+            ((Button)CancelButton).AccessibleDescription=!demo && active ? Loc.T("closeMonitorHint") : null;
+        }
         bar.Visible=next.Percent.HasValue;
         if(next.Percent.HasValue) bar.Value=next.Percent.Value;
         if(changed || firstPercent) reader.Queue(status.Text);
@@ -201,7 +212,8 @@ internal sealed class UpdateProgress : AccessWindow {
                     Display(new UpdateStatus("progressUnknown"));
             }
             // No overlapping OCR jobs. Count recognition time toward the interval.
-            timer.Interval=(int)Math.Max(1,100-elapsed.ElapsedMilliseconds);
+            int interval=current.Phase=="downloading" && !current.Percent.HasValue ? 40 : 100;
+            timer.Interval=(int)Math.Max(1,interval-elapsed.ElapsedMilliseconds);
         }
         timer.Start();
     }

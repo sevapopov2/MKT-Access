@@ -780,8 +780,8 @@ msgctxt "readProgress"
 msgid "Report status (F1)"
 msgstr ""
 
-msgctxt "closeMonitor"
-msgid "Close monitor and let the game continue updating"
+msgctxt "closeMonitorHint"
+msgid "The update will continue."
 msgstr ""
 
 msgctxt "updateNo"

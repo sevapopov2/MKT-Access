@@ -9,7 +9,7 @@ internal sealed class ProgressScan {
     internal const int Width=1040;
     int height,top,bottom,scans;
     int left,right,row,lastPercent;
-    bool moving;
+    bool moving,missedLabel;
 
     // Same nearest-neighbour and inverted max(R,G) as the original progress OCR.
     // Read native rows in bulk instead of calling GetPixel for every output pixel.
@@ -39,7 +39,7 @@ internal sealed class ProgressScan {
 
     internal void Reset() {
         top=bottom=scans=left=right=row=lastPercent=0;
-        moving=false;
+        moving=missedLabel=false;
     }
 
     // Look for two adjacent, uniform runs inside a bordered horizontal track.
@@ -103,10 +103,22 @@ internal sealed class ProgressScan {
         int anchor=-1;
         string text=await UpdateDialog.ProgressText(region,to-from,y=>anchor=from+y);
         var status=UpdateStatus.Parse(text);
+        return Observe(pixels,h,status,anchor);
+    }
+
+    internal UpdateStatus Observe(byte[] pixels,int h,UpdateStatus status,int anchor) {
         if(status==null || anchor<0 || status.Phase!="downloading") {
+            // Retry the full window after one unreadable label. Keep the edge
+            // for comparison, but never announce a bar without a download label.
+            if(status==null && !missedLabel && left!=0) {
+                missedLabel=true;
+                top=bottom=0;
+                return null;
+            }
             Reset();
             return status;
         }
+        missedLabel=false;
         top=Math.Max(0,anchor-140);
         bottom=Math.Min(h,anchor+170);
         int? fill=Bar(pixels,top,bottom,status.Percent);
