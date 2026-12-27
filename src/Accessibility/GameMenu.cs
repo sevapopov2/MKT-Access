@@ -54,6 +54,9 @@ sealed class GameMenu : IDisposable {
     Task<string> reading;
     readonly Timer buttons=new Timer { Interval=20 };
     readonly CreateButton create=new CreateButton();
+    readonly SoundConfig.LevelChanges levels=new SoundConfig.LevelChanges();
+    readonly Stopwatch menuClock=Stopwatch.StartNew();
+    BoundaryFeedback upFeedback,downFeedback;
     bool requested;
 
     internal GameMenu(Process process) {
@@ -86,7 +89,52 @@ sealed class GameMenu : IDisposable {
     }
     static bool Red(Color c) { return c.R>145 && c.G<65 && c.B<65; }
 
-    const int PauseBase=TowerBase+4;
+    const int PauseBase=TowerBase+4, OptionsBase=PauseBase+4;
+    const int OptionsNotice=OptionsBase+5, ConfigBase=OptionsNotice+1;
+    const int SoundBase=ConfigBase+GameConfig.Exit+1;
+
+    // KONTROL KONFIGURE keeps the selected icon while a red banner covers
+    // the centre of the screen. Check the panel and all three white words.
+    internal static bool HasOptionsNotice(Func<int,int,Color> pixel) {
+        for(int x=90;x<=1060;x+=90)
+            if(!FrameRed(pixel(x,306)) || !FrameRed(pixel(x,496))) return false;
+        for(int i=0;i<3;i++) {
+            int start=i==0?220:i==1?380:720;
+            int hits=0;
+            for(int x=start;x<start+150;x+=6)
+                for(int y=347;y<=385;y+=5)
+                    if(White(pixel(x,y))) hits++;
+            if(hits<15) return false;
+        }
+        return true;
+    }
+
+    static int ReadOptions(Func<int,int,Color> pixel) {
+        int option=Options(pixel);
+        if(option==1 && HasOptionsNotice(pixel)) return OptionsNotice;
+        return Offset(option,OptionsBase);
+    }
+
+    // The five options icons use a darker red frame than the main menu.
+    static bool FrameRed(Color c) { return c.R>=95 && c.G<45 && c.B<45; }
+
+    internal static int Options(Func<int,int,Color> pixel) {
+        int selected=-1;
+        for(int i=0;i<5;i++) {
+            int center=106+230*i;
+            int hits=0;
+            for(int j=-3;j<=3;j++) {
+                if(FrameRed(pixel(center+j*24,66))) hits++;
+                if(FrameRed(pixel(center+j*24,236))) hits++;
+                if(FrameRed(pixel(center-92,151+j*21))) hits++;
+                if(FrameRed(pixel(center+92,151+j*21))) hits++;
+            }
+            if(hits<24 || (FrameRed(pixel(center,114)) && FrameRed(pixel(center,185)))) continue;
+            if(selected>=0) return -1;
+            selected=i;
+        }
+        return selected;
+    }
 
     // Create opens Continue / Quit. Only the selected row is yellow.
     static int RowColor(Func<int,int,Color> pixel,int center,int halfWidth,int gap=0) {
@@ -138,6 +186,10 @@ sealed class GameMenu : IDisposable {
                     };
                     if(last<0) return BitBlt(dest,0,0,strip.Width,strip.Height,
                         source,view.X,view.Y+top,0x00CC0020);
+                    if(last>=SoundBase) return copy(56,225,1005,280) && copy(56,398,1005,450) && copy(480,715,680,770);
+                    if(last>=ConfigBase) return copy(70,96,1098,554) && copy(515,618,625,670);
+                    if(last>=OptionsBase) return copy(6,58,1138,245) &&
+                        copy(78,300,1070,312) && copy(210,340,880,392) && copy(78,490,1070,502);
                     if(last>=PauseBase) return copy(390,398,760,536);
                     if(last>=TowerBase) return copy(310,80,765,118) && copy(100,738,1045,774);
                     if(last>=FighterBase) return copy(64,58,1092,caption?826:775);
@@ -171,6 +223,9 @@ sealed class GameMenu : IDisposable {
             if(!Capture(h,view,top,caption)) return -1;
             Func<int,int,Color> pixel=(x,y)=>strip.GetPixel(x*w/1152,y*height/864-top);
             if(last>=0) {
+                if(last>=SoundBase) return Offset(SoundConfig.Detect(pixel),SoundBase);
+                if(last>=ConfigBase) return Offset(GameConfig.Detect(pixel),ConfigBase);
+                if(last>=OptionsBase) return ReadOptions(pixel);
                 if(last>=PauseBase) return Offset(PauseChoice(pixel),PauseBase);
                 if(last>=TowerBase) return Offset(Tower(pixel),TowerBase);
                 if(last<FighterBase) return Detect(pixel);
@@ -180,6 +235,12 @@ sealed class GameMenu : IDisposable {
             }
             int mode=Detect(pixel);
             if(mode>=0) return mode;
+            int option=ReadOptions(pixel);
+            if(option>=0) return option;
+            int config=GameConfig.Detect(pixel);
+            if(config>=0) return ConfigBase+config;
+            int sound=SoundConfig.Detect(pixel);
+            if(sound>=0) return SoundBase+sound;
             int tower=Tower(pixel);
             if(tower>=0) return TowerBase+tower;
             int choice=PauseChoice(pixel);
@@ -205,6 +266,14 @@ sealed class GameMenu : IDisposable {
 
         // One fast full scan after a missing outline covers screen transitions.
         timer.Interval=index>=0 || last>=0 ? MenuInterval : NormalInterval;
+        bool onFirst=(index>=ConfigBase && index<ConfigBase+GameConfig.Stride) ||
+            (index>=SoundBase && index<SoundBase+SoundConfig.Stride);
+        bool onExit=index==ConfigBase+GameConfig.Exit || index==SoundBase+SoundConfig.Exit;
+        bool soundReady=levels.Ready(index>=SoundBase?index-SoundBase:-1,menuClock.ElapsedMilliseconds);
+        if(onFirst && upFeedback==null) upFeedback=BoundaryFeedback.Load(game,Keys.Up);
+        if(onExit && downFeedback==null) downFeedback=BoundaryFeedback.Load(game,Keys.Down);
+        bool repeatBoundary=upFeedback!=null && upFeedback.Poll(onFirst);
+        repeatBoundary|=downFeedback!=null && downFeedback.Poll(onExit);
         if(index!=last) {
             reading=null;
             requested=false;
@@ -219,14 +288,19 @@ sealed class GameMenu : IDisposable {
             if(++missing==10 || (missing==2 && last<0 && menu.InPauseMenu)) menu.Leave();
         } else {
             missing=0;
-            if(index>=PauseBase) {
+            if(index>=SoundBase) {
+                if(soundReady || repeatBoundary) menu.Sound(index-SoundBase,repeatBoundary);
+            } else if(index>=ConfigBase) {
+                menu.Config(index-ConfigBase,repeatBoundary);
+            } else if(index>=OptionsBase) {
+                menu.Option(index==OptionsNotice?1:index-OptionsBase,index==OptionsNotice);
+            } else if(index>=PauseBase) {
                 menu.PauseChoice(index-PauseBase);
             } else if(index>=TowerBase) {
                 string key="tower"+(index-TowerBase);
                 menu.Observe("towers",Loc.T("towerSelect"),key,Loc.T(key));
             } else {
-                if(index<FighterBase) menu.Observe("main",Loc.T("gameMain"),"mode"+index,
-                    Loc.T("gamePosition",Loc.T("gameMode"+index),index+1,4));
+                if(index<FighterBase) menu.Mode(index);
                 else {
                     string id=FighterGrid.Name(index-FighterBase);
                     menu.Observe("fighters",Loc.T("fighterSelect"),id,Loc.T("fighter."+id));

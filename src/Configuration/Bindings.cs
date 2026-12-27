@@ -116,6 +116,13 @@ internal static class Bindings {
         return codes;
     }
 
+    internal static IEnumerable<Tuple<long,long>> DirectionInputs(byte[] bytes,Keys direction) {
+        var codes=InputCodes(bytes);
+        // Each player has three slots for action 0 (UP) and action 1 (DOWN).
+        int action=direction==Keys.Up?0:1;
+        return codes.Where((code,i)=>code!=null && i/3%ActionCount==action).Distinct();
+    }
+
     // Compare the final assignments so swaps and unrelated existing duplicates stay quiet.
     internal static string[] NewConflicts(byte[] before,byte[] after,string padId="") {
         var previous=InputCodes(before);

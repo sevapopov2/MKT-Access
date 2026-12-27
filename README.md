@@ -6,6 +6,12 @@ MKT-Access aims to make the Snowboy mod for Mortal Kombat Trilogy playable on Wi
 
 ## Project status
 
+In OPTIONS, MKT-Access reads the settings and values in GAME KONFIGURE and SOUND AND MUSIC using the labels shown in the game. On DualSense, press Cross to adjust a value, then use D-pad left and right. Up and down move between rows. Pressing past either end repeats the boundary item.
+
+In SOUND KONFIGURE, percentages estimate the visible slider fill. In Snowboy 1.0.10 music can keep playing at MUSIC VOLUME 0%. During testing, the CDDAVolume setting in winmw.ini affected music during tower selection and fights. MKT-Access leaves this file unchanged.
+
+KONTROL KONFIGURE briefly displays USE OPTIONS MENU. To remap controls, use the binding editor in MKT-Access.
+
 The first Windows x64 prototype is available as source code. Offline launch and opening the original settings window were tested with Snowboy 1.0.2. Online play is untested. MKT-Access announces the main menu, first-player fighter selection, towers, pause menu and quit confirmation in Snowboy HD. On fighter selection, only the fighter name is spoken automatically. Press Create on DualSense to hear the arena. Arena announcements require English OCR in Windows. If recognition fails, the launcher reports that the arena is unknown.
 
 ## Build and try the launcher

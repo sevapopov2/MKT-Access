@@ -4,6 +4,18 @@ using System.Windows.Forms;
 
 class BindingTests {
     static void CheckTransfer(byte[] source,byte[] destination) {
+        var mapped=Bindings.WithBinding(source,0,1,0,3,1002);
+        mapped=Bindings.WithBinding(mapped,1,1,2,3,11);
+        mapped=Bindings.WithBinding(mapped,0,0,0,3,1000);
+        mapped=Bindings.WithBinding(mapped,1,0,2,3,10);
+        var feedback=new BoundaryFeedback(mapped,Keys.Down);
+        if(!feedback.PadDown(0,18000) || !feedback.PadDown(1<<11,65535) ||
+           new BoundaryFeedback(null,Keys.Down).PadDown(0,0) || feedback.PadDown(0,65535))
+            throw new Exception("Mapped down inputs for Exit");
+        var up=new BoundaryFeedback(mapped,Keys.Up);
+        if(!up.PadDown(0,0) || !up.PadDown(1<<10,65535) ||
+           up.PadDown(0,65535) || new BoundaryFeedback(null,Keys.Up).PadDown(0,18000))
+            throw new Exception("Mapped up inputs for Difficulty");
         string dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
         string first=Path.Combine(dir,"first.cfg"),second=Path.Combine(dir,"controls.cfg");
         string json=Path.Combine(dir,"bindings.json");
@@ -173,10 +185,162 @@ class BindingTests {
                button.Update(true) || button.Update(false) || !button.Update(true))
                 throw new Exception("Create edge");
             Console.WriteLine("PASS: fighter names, Create requests, holds and re-entry");
-            if(Loc.T("gamePosition",Loc.T("gameMode2"),3,4)!="Тренировка 3 из 4")
+            spoken.Clear();
+            Func<int,int,int,bool> outline=(x,y,i)=>{
+                int dx=Math.Abs(x-106-230*i),dy=Math.Abs(y-151);
+                return dx<=96 && dy<=88 && (dx>=88 || dy>=82);
+            };
+            var borderColor=System.Drawing.Color.FromArgb(128,0,0);
+            for(int i=0;i<5;i++) {
+                int selected=GameMenu.Options((x,y)=>outline(x,y,i)?borderColor:System.Drawing.Color.Black);
+                if(selected!=i) throw new Exception("Options outline "+i);
+                announcer.Option(i);
+                announcer.Option(i);
+            }
+            if(spoken.Count!=5 || spoken[0]!="GAME KONFIGURE 1 из 5" || spoken[4]!="EXIT KOMBAT 5 из 5" ||
+               GameMenu.Options((x,y)=>borderColor)!=-1 ||
+               GameMenu.Options((x,y)=>outline(x,y,0)||outline(x,y,1)?borderColor:System.Drawing.Color.Black)!=-1)
+                throw new Exception("Options speech or ambiguous selection");
+            Console.WriteLine("PASS: five options, single announcements and ambiguous frames");
+            spoken.Clear();
+            if(!GameMenu.HasOptionsNotice((x,y)=>y>340 && y<390?System.Drawing.Color.White:borderColor) ||
+               GameMenu.HasOptionsNotice((x,y)=>borderColor) ||
+               GameMenu.HasOptionsNotice((x,y)=>System.Drawing.Color.White))
+                throw new Exception("Options notice detection");
+            announcer.Option(1);
+            foreach(bool notice in new[]{true,true,true,false,false,true,true,false})
+                announcer.Option(1,notice);
+            if(String.Join("|",spoken)!="KONTROL KONFIGURE 2 из 5|USE OPTIONS MENU|USE OPTIONS MENU")
+                throw new Exception("Options notice speech: "+String.Join("|",spoken));
+            Console.WriteLine("PASS: USE OPTIONS MENU once per appearance without repeating the icon");
+            spoken.Clear();
+            foreach(int choice in new[]{24,125,129,125,252,SoundConfig.Exit}) {
+                int detected=SoundConfig.Detect((x,y)=>{
+                    int row=choice/SoundConfig.Stride;
+                    if(x<700) return Math.Abs(y-(row==0?250:row==1?423:740))<22?
+                        System.Drawing.Color.Yellow:System.Drawing.Color.White;
+                    if(x>=798+2*(y==245?choice%SoundConfig.Editing:50)) return System.Drawing.Color.Gray;
+                    return y==245 && choice<202 && choice>=101?System.Drawing.Color.Gold:System.Drawing.Color.Blue;
+                });
+                if(detected!=choice) throw new Exception("Sound row "+choice);
+                announcer.Sound(detected);
+                announcer.Sound(detected);
+            }
+            if(String.Join("|",spoken)!="EFFECTS VOLUME. 24%|Изменение. 24%|28%|24%|MUSIC VOLUME. 50%|EXIT" ||
+                SoundConfig.Detect((x,y)=>System.Drawing.Color.White)!=-1)
+                throw new Exception("Sound feedback: "+String.Join("|",spoken));
+            var levels=new SoundConfig.LevelChanges();
+            if(!levels.Ready(125,0) || levels.Ready(129,20) || levels.Ready(133,45) ||
+               levels.Ready(133,110) || !levels.Ready(133,115) || levels.Ready(137,120) ||
+               !levels.Ready(252,130) || !levels.Ready(SoundConfig.Exit,140))
+                throw new Exception("Volume changes must settle without delaying navigation");
+            Console.WriteLine("PASS: sound levels, adjustment and exit");
+            spoken.Clear();
+            for(int row=0;row<9;row++) {
+                int code=GameConfig.Detect((x,y)=>{
+                    if(x<620) {
+                        bool focus=Math.Abs(y-(row==8?644:124+row*57.6))<18;
+                        return focus?System.Drawing.Color.Yellow:System.Drawing.Color.White;
+                    }
+                    int start=row==0?924:row==2?912:row==7?1010:1032;
+                    return x>=start && x<=1084?System.Drawing.Color.White:System.Drawing.Color.Black;
+                });
+                int expected=row==8?0:row==0?GameConfig.Medium:row==7?GameConfig.Off:GameConfig.On;
+                if(code!=row*GameConfig.Stride+expected) throw new Exception("Config row "+row);
+            }
+            if(GameConfig.Detect((x,y)=>System.Drawing.Color.Yellow)!=-1 ||
+               GameConfig.Detect((x,y)=>System.Drawing.Color.White)!=-1)
+                throw new Exception("False config detection");
+            foreach(int code in new[]{GameConfig.Medium,GameConfig.Editing+GameConfig.Medium,
+                GameConfig.Editing+GameConfig.Hard,GameConfig.Hard,GameConfig.Stride+GameConfig.On,8*GameConfig.Stride}) {
+                announcer.Config(code);
+                announcer.Config(code);
+            }
+            if(String.Join("|",spoken)!="DIFFICULTY. MEDIUM|Изменение. MEDIUM|HARD|DIFFICULTY. HARD|BLOOD. ON|EXIT")
+                throw new Exception("Config speech: "+String.Join("|",spoken));
+            Console.WriteLine("PASS: game settings rows, editing, changes and exit");
+            spoken.Clear();
+            announcer.Leave();
+            foreach(bool enabled in new[]{true,false,false,true}) {
+                int timerCode=GameConfig.Detect((x,y)=>{
+                    bool timerRow=Math.Abs(y-239)<=16;
+                    if(x<620) return timerRow?System.Drawing.Color.Yellow:System.Drawing.Color.White;
+                    bool ink=enabled ? x>=914 : (x>=907 && x<=911) || x>=921;
+                    return ink && x<=1084?System.Drawing.Color.Yellow:System.Drawing.Color.Black;
+                });
+                if(timerCode!=2*GameConfig.Stride+GameConfig.Editing+(enabled?GameConfig.On:GameConfig.Off))
+                    throw new Exception("Timer D/E detection");
+                announcer.Config(timerCode);
+            }
+            if(String.Join("|",spoken)!="Изменение. TIMER. ENABLED|DISABLED|ENABLED")
+                throw new Exception("Timer feedback: "+String.Join("|",spoken));
+            Console.WriteLine("PASS: timer transitions in both directions without duplicate speech");
+            spoken.Clear();
+            foreach(int row in new[]{4,5,6}) {
+                foreach(bool editing in new[]{false,true}) {
+                    int detected=GameConfig.Detect((x,y)=>{
+                        if(x<620) return Math.Abs(y-(124+row*57.6))<18?
+                            System.Drawing.Color.Yellow:System.Drawing.Color.White;
+                        if(x<986 || x>1084) return System.Drawing.Color.Black;
+                        return editing?System.Drawing.Color.Yellow:System.Drawing.Color.White;
+                    });
+                    int expected=row*GameConfig.Stride+(editing?GameConfig.Editing:0)+
+                        (row==6?GameConfig.Unknown:GameConfig.Auto);
+                    if(detected!=expected) throw new Exception("AUTO detection "+row);
+                    if(row==6 || !editing) continue;
+                    announcer.Config(row*GameConfig.Stride+GameConfig.Editing+GameConfig.On);
+                    announcer.Config(detected);
+                    announcer.Config(detected);
+                    announcer.Config(row*GameConfig.Stride+GameConfig.Editing+GameConfig.Off);
+                }
+            }
+            if(String.Join("|",spoken)!="Изменение. KOMBOS P1. ON|AUTO|OFF|Изменение. KOMBOS P2. ON|AUTO|OFF")
+                throw new Exception("Kombo changes: "+String.Join("|",spoken));
+            Console.WriteLine("PASS: AUTO only on KOMBOS P1 and P2, announced once on change");
+            spoken.Clear();
+            announcer.Leave();
+            var feedback=new BoundaryFeedback(null,Keys.Down);
+            foreach(bool down in new[]{true,true,false,false,true,true,true,false,true}) {
+                announcer.Config(GameConfig.Exit,feedback.Update(true,down));
+            }
+            feedback.Update(false,false);
+            if(feedback.Update(true,true)) throw new Exception("Held Down on reentry");
+            announcer.Config(7*GameConfig.Stride+GameConfig.Off);
+            announcer.Config(7*GameConfig.Stride+GameConfig.Off,true);
+            if(String.Join("|",spoken)!="EXIT|EXIT|EXIT|BUY IN SCREEN. OFF")
+                throw new Exception("Exit boundary feedback: "+String.Join("|",spoken));
+            Console.WriteLine("PASS: repeat Exit once per new Down press, ignore holds and reentry");
+            spoken.Clear();
+            var up=new BoundaryFeedback(null,Keys.Up);
+            foreach(bool pressed in new[]{true,true,false,true,true,false,true})
+                announcer.Config(GameConfig.Medium,up.Update(true,pressed));
+            announcer.Config(GameConfig.Editing+GameConfig.Medium);
+            announcer.Config(GameConfig.Editing+GameConfig.Hard);
+            up.Update(true,false);
+            announcer.Config(GameConfig.Editing+GameConfig.Hard,up.Update(true,true));
+            up.Update(false,false);
+            if(up.Update(true,true) || String.Join("|",spoken)!=
+               "DIFFICULTY. MEDIUM|DIFFICULTY. MEDIUM|DIFFICULTY. MEDIUM|Изменение. MEDIUM|HARD|DIFFICULTY. HARD")
+                throw new Exception("Difficulty boundary feedback: "+String.Join("|",spoken));
+            Console.WriteLine("PASS: repeat Difficulty and its current value only for a new Up press");
+            spoken.Clear();
+            announcer.Leave();
+            foreach(int level in new[]{GameConfig.VeryEasy,GameConfig.Easy,GameConfig.Medium,GameConfig.Hard,GameConfig.VeryHard})
+                announcer.Config(level);
+            if(String.Join("|",spoken)!="DIFFICULTY. VERY EASY|EASY|MEDIUM|HARD|VERY HARD")
+                throw new Exception("Difficulty must use visible game labels");
+            spoken.Clear();
+            announcer.Mode(2);
+            announcer.Mode(3);
+            announcer.Config(2*GameConfig.Stride+GameConfig.On);
+            announcer.Config(2*GameConfig.Stride+GameConfig.Off);
+            announcer.Config(4*GameConfig.Stride+GameConfig.On);
+            if(String.Join("|",spoken)!="Главное меню. PRACTICE MODE 3 из 4|OPTIONS 4 из 4|TIMER. ENABLED|DISABLED|KOMBOS P1. ON")
                 throw new Exception("Russian menu position");
             Loc.Select("en");
-            if(Loc.T("gamePosition",Loc.T("gameMode2"),3,4)!="Practice Mode 3 of 4")
+            spoken.Clear();
+            announcer.Mode(2);
+            if(spoken[0]!="Main menu. PRACTICE MODE 3 of 4")
                 throw new Exception("English menu position");
         } finally { Loc.Select(System.Globalization.CultureInfo.CurrentUICulture.Name); }
         for(int i=0;i<4;i++) {

@@ -670,20 +670,20 @@ msgctxt "gamePosition"
 msgid "{0} {1} of {2}"
 msgstr ""
 
-msgctxt "gameMode0"
-msgid "Mortal Kombat"
+msgctxt "option2"
+msgid "Question mark"
 msgstr ""
 
-msgctxt "gameMode1"
-msgid "2 on 2 Kombat"
+msgctxt "configLabel"
+msgid "{0}. {1}"
 msgstr ""
 
-msgctxt "gameMode2"
-msgid "Practice Mode"
+msgctxt "configValue4"
+msgid "Value not recognized"
 msgstr ""
 
-msgctxt "gameMode3"
-msgid "Options"
+msgctxt "configEditing"
+msgid "Adjusting. {0}"
 msgstr ""
 
 msgctxt "quitQuestion"
