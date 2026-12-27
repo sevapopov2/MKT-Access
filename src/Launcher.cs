@@ -163,13 +163,15 @@ class Launcher : AccessWindow {
         Text=Loc.T("waitingForSnowboy");
         Enabled=false;
         try {
-            string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Mortal Kombat Trilogy (Snowboy).lnk");
             const string game="mktrilw_snowboy";
             var running=Process.GetProcessesByName(game);
             foreach(var proc in running) proc.Dispose();
             if(running.Length==0) {
-                if(!File.Exists(path)) throw new Exception(Loc.T("shortcut",path));
-                using(Process.Start(path)) {}
+                Enabled=true;
+                string path=GameLocation.Resolve(this);
+                if(path==null) return;
+                Enabled=false;
+                using(Process.Start(GameLocation.StartInfo(path))) {}
             }
             var ready=new SnowboyReady();
             var update=new SnowboyReady();
