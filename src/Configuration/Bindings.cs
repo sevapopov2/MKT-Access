@@ -455,10 +455,10 @@ internal sealed class BindingViewer : AccessWindow {
 
     // Populate the grid before ShowDialog creates native controls and exposes them to NVDA.
     internal bool TryLoadBindings(IWin32Window owner) {
-        string local=Path.Combine(Application.StartupPath,"controls.cfg");
-        string installed=@"C:\GOG Games\Mortal Kombat Trilogy\controls.cfg";
-        path=File.Exists(installed)?installed:local;
         try {
+            string exe=GameLocation.Resolve(owner);
+            if(exe==null) return false;
+            path=Path.Combine(Path.GetDirectoryName(exe),"controls.cfg");
             padId=KeyCapture.ConnectedProfile(Enumerable.Range(0,16).Where(i=>InputTest.Read(i)!=null));
             original=File.ReadAllBytes(path);
             Preview(original);

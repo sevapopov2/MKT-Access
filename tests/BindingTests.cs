@@ -64,6 +64,29 @@ class BindingTests {
     }
 
     static void CheckSnowboyReady() {
+        string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+        string local=Path.Combine(root,"launcher"),gog=Path.Combine(root,"GOG Games"),custom=Path.Combine(root,"custom");
+        string saved=Path.Combine(custom,GameLocation.Exe);
+        string installed=Path.Combine(gog,GameLocation.Exe);
+        string portable=Path.Combine(local,GameLocation.Exe);
+        string other=Path.Combine(gog,"MKTRILW.EXE");
+        try {
+            foreach(string folder in new[]{local,gog,custom}) Directory.CreateDirectory(folder);
+            File.WriteAllText(other,"");
+            if(GameLocation.Find(other,local,gog)!=null) throw new Exception("Wrong executable");
+            File.WriteAllText(installed,"");
+            var start=GameLocation.StartInfo(GameLocation.Find(saved,local,gog));
+            if(start.FileName!=installed || start.WorkingDirectory!=gog || start.UseShellExecute)
+                throw new Exception("Direct game launch");
+            File.WriteAllText(portable,"");
+            if(GameLocation.Find(null,local,gog)!=portable) throw new Exception("Portable game");
+            File.WriteAllText(saved,"");
+            if(GameLocation.Find(saved,local,gog)!=saved) throw new Exception("Custom game path");
+        } finally {
+            foreach(string file in new[]{saved,installed,portable,other}) File.Delete(file);
+            foreach(string folder in new[]{local,gog,custom,root}) if(Directory.Exists(folder)) Directory.Delete(folder);
+        }
+        Console.WriteLine("PASS: direct launch, working directory, missing, portable and custom paths");
         var gate=new SnowboyReady();
         var a=new IntPtr(1);
         var b=new IntPtr(2);

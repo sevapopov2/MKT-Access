@@ -10,7 +10,7 @@ The first Windows x64 prototype is available as source code. Offline launch and 
 
 ## Build and try the launcher
 
-1. Make sure your Windows desktop has a shortcut named `Mortal Kombat Trilogy (Snowboy).lnk`.
+1. MKT-Access looks for `mktrilw_snowboy.exe` at the saved path, beside the launcher, then in `C:\GOG Games\Mortal Kombat Trilogy`. If prompted, select the executable once. No desktop shortcut is required.
 2. Run `./build.ps1` from PowerShell in the repository root. The script uses the .NET Framework 4.x compiler and downloads [Prism 0.18.4](https://github.com/ethindp/prism/releases/tag/v0.18.4) on first build. It checks the archive and DLL hashes.
 3. Open `bin/MKTAccess.exe`. The launcher follows the Windows display language and falls back to English. Press Enter on the first button (Offline) to start offline play. Use Tab and Shift+Tab to move between controls.
 4. To test speech without launching the game, choose the fourth button (Test Prism speech output). The test runs in a separate process.

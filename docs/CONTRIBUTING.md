@@ -11,7 +11,7 @@ Use Windows x64 with PowerShell and the .NET Framework 4.x compiler. From the re
 .\bin\MKTAccess.exe
 ```
 
-The first build downloads Prism from GitHub and checks its SHA-256. The tests generate temporary data. You can build, run tests and inspect the launcher without Snowboy or a gamepad. Starting the game requires the [desktop shortcut](../README.md#build-and-try-the-launcher).
+The first build downloads Prism from GitHub and checks its SHA-256. The tests generate temporary data. You can build, run tests and inspect the launcher without Snowboy or a gamepad. See [game setup](../README.md#build-and-try-the-launcher) for launch instructions.
 
 Close the app before rebuilding or run `.\build.ps1 -OutputDir bin/check -Test`. Keep the resources and locales folders beside the executable. Close running copies before checking a different build because the launcher reuses the active window.
 

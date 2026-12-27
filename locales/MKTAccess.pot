@@ -132,8 +132,8 @@ msgid "Exit"
 msgstr ""
 
 #, csharp-format
-msgctxt "shortcut"
-msgid "Shortcut not found: {0}"
+msgctxt "selectGame"
+msgid "Select the game executable {0}"
 msgstr ""
 
 msgctxt "clickFailed"

@@ -134,9 +134,9 @@ msgid "Exit"
 msgstr "Выход"
 
 #, csharp-format
-msgctxt "shortcut"
-msgid "Shortcut not found: {0}"
-msgstr "Не найден ярлык {0}"
+msgctxt "selectGame"
+msgid "Select the game executable {0}"
+msgstr "Выберите файл запуска игры {0}"
 
 msgctxt "clickFailed"
 msgid "Snowboy rejected the mouse message."
